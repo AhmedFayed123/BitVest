@@ -1,4 +1,3 @@
-import 'package:bitvest/features/home/presentation/views/widgets/search_screen.dart';
 import 'package:bitvest/features/trade/presentation/views/widgets/buy_screen.dart';
 import 'package:bitvest/features/trade/presentation/views/widgets/sell_screen.dart';
 import 'package:flutter/material.dart';
@@ -127,7 +126,7 @@ class TradeView extends StatelessWidget {
                                 SizedBox(width: 8.w),
                                 Container(
                                   padding:
-                                  EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                                  EdgeInsets.symmetric(horizontal: 2.w, vertical: 4.h),
                                   decoration: BoxDecoration(
                                     color: (coin.priceChange24h ?? 0) < 0
                                         ? Colors.red.withOpacity(0.2)

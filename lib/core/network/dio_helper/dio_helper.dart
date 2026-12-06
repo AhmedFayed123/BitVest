@@ -20,6 +20,7 @@ class DioHelper {
     String? token,
   }) async {
     dio!.options.headers = {
+      'Accept': 'application/json',
       'lang': AppConstant.currentLanguage,
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
@@ -38,6 +39,7 @@ class DioHelper {
     String? token,
   }) async {
     dio!.options.headers = {
+      'Accept': 'application/json',
       'lang': AppConstant.currentLanguage,
       'Content-Type': 'application/json',
     };
@@ -53,6 +55,7 @@ class DioHelper {
     bool isMultipart = false,
   }) async {
     dio!.options.headers = {
+      'Accept': 'application/json',
       'lang': AppConstant.currentLanguage,
       'Authorization': 'Bearer $token',
       'Content-Type': isMultipart ? 'multipart/form-data' : 'application/json',
@@ -77,6 +80,7 @@ class DioHelper {
     String? token,
   }) async {
     dio!.options.headers = {
+      'Accept': 'application/json',
       'lang': AppConstant.currentLanguage,
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
@@ -95,6 +99,7 @@ class DioHelper {
     String? token,
   }) async {
     dio!.options.headers = {
+      'Accept': 'application/json',
       'lang': AppConstant.currentLanguage,
       'Authorization': 'Bearer $token',
       'Content-Type': 'application/json',
@@ -113,6 +118,7 @@ class DioHelper {
     String? token,
   }) async {
     dio!.options.headers = {
+      'Accept': 'application/json',
       'lang': AppConstant.currentLanguage,
       'Authorization': token == null ? '' : 'Bearer $token',
       'Content-Type': 'application/json',
@@ -132,6 +138,7 @@ class DioHelper {
     String? token,
   }) async {
     dio!.options.headers = {
+      'Accept': 'application/json',
       'lang': AppConstant.currentLanguage,
       'Authorization': token!,
       'Content-Type': 'application/json',
