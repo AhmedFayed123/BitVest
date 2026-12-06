@@ -1,0 +1,53 @@
+services:
+  api:
+    build:
+      context: .
+    restart: unless-stopped
+    environment:
+      APP_NAME: BitVest
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:18080
+      APP_KEY: ${APP_KEY:-}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: bitvest
+      DB_USERNAME: bitvest
+      DB_PASSWORD: ${DB_PASSWORD:-bitvest_local_password}
+      BITVEST_DEMO_EMAIL: ${BITVEST_DEMO_EMAIL:-demo@bitvest.local}
+      BITVEST_DEMO_PASSWORD: ${BITVEST_DEMO_PASSWORD:-BitVestLocal2026!}
+      SESSION_DRIVER: file
+      CACHE_STORE: file
+      QUEUE_CONNECTION: sync
+      FILESYSTEM_DISK: public
+    ports:
+      - "18080:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - laravel_storage:/var/www/html/storage
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: bitvest
+      MYSQL_USER: bitvest
+      MYSQL_PASSWORD: ${DB_PASSWORD:-bitvest_local_password}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-bitvest_local_root_password}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mysql_data:
+  laravel_storage:
