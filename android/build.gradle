@@ -24,6 +24,23 @@ subprojects {
     project.evaluationDependsOn(":app")
 }
 
+subprojects {
+    def subproject = it
+    def configureAndroidCompileSdk = {
+        def androidExtension = subproject.extensions.findByName("android")
+        if (androidExtension != null) {
+            androidExtension.compileSdk = 36
+        }
+    }
+    if (subproject.state.executed) {
+        configureAndroidCompileSdk()
+    } else {
+        subproject.afterEvaluate {
+            configureAndroidCompileSdk()
+        }
+    }
+}
+
 tasks.register("clean", Delete) {
     delete rootProject.buildDir
 }
