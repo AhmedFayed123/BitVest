@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
@@ -45,9 +45,9 @@ class CustomCryptoListItem extends StatelessWidget {
             borderRadius: BorderRadius.circular(14.r),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.08),
+                color: Colors.black.withValues(alpha: 0.08),
                 blurRadius: 6,
-                offset: Offset(0, 2),
+                offset: const Offset(0, 2),
               )
             ],
           ),
@@ -60,7 +60,7 @@ class CustomCryptoListItem extends StatelessWidget {
                   width: 34.w,
                   height: 34.h,
                   fit: BoxFit.cover,
-                  placeholder: (context, url) => CircleLoading(),
+                  placeholder: (context, url) => const CircleLoading(),
                   errorWidget: (context, url, error) =>
                       Icon(Icons.error, color: Colors.red, size: 24.sp),
                 ),
@@ -82,14 +82,16 @@ class CustomCryptoListItem extends StatelessWidget {
                     ),
                     Text(
                       symbol,
-                      style: AppStyles.textStyle12regular.copyWith(color: Colors.grey),
+                      style: AppStyles.textStyle12regular
+                          .copyWith(color: Colors.grey),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                       softWrap: false,
                     ),
                     Text(
                       "\$$price",
-                      style: AppStyles.textStyle14regular.copyWith(color: Colors.white),
+                      style: AppStyles.textStyle14regular
+                          .copyWith(color: Colors.white),
                       overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                       softWrap: false,
@@ -106,8 +108,8 @@ class CustomCryptoListItem extends StatelessWidget {
                 child: SfCartesianChart(
                   margin: EdgeInsets.zero,
                   plotAreaBorderWidth: 0,
-                  primaryXAxis: CategoryAxis(isVisible: false),
-                  primaryYAxis: NumericAxis(isVisible: false),
+                  primaryXAxis: const CategoryAxis(isVisible: false),
+                  primaryYAxis: const NumericAxis(isVisible: false),
                   series: <LineSeries<CustomChartData, String>>[
                     LineSeries<CustomChartData, String>(
                       dataSource: chartData,
@@ -155,7 +157,6 @@ class CustomCryptoListItem extends StatelessWidget {
     );
   }
 }
-
 
 // class CustomCryptoListItem extends StatelessWidget {
 //   const CustomCryptoListItem({

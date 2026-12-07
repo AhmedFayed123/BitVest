@@ -1,6 +1,6 @@
 import 'package:bitvest/features/p2p/presentation/views/widgets/my_ads_screen.dart';
 import 'package:bitvest/features/p2p/presentation/views/widgets/p2p_view_body.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 
@@ -13,10 +13,10 @@ class P2pView extends StatelessWidget {
     return SafeArea(
       child: Scaffold(
         appBar: AppBar(
-          title: Text('P2P'),
+          title: const Text('P2P'),
           actions: [
             IconButton(
-              icon: Icon(Icons.ads_click),
+              icon: const Icon(Icons.ads_click),
               onPressed: () {
                 Get.to(() => MyAdsScreen());
               },
@@ -24,7 +24,7 @@ class P2pView extends StatelessWidget {
           ],
         ),
 
-        body: P2pViewBody(),
+        body: const P2pViewBody(),
       ),
     );
   }

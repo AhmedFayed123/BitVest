@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../controller/p2p_controller.dart';
 import '../../../data/models/edit/edit_request/Edit_request.dart';
 
@@ -147,14 +146,19 @@ class AdsList extends StatelessWidget {
           },
           child: Card(
             color: const Color(0xFF1E1E1E),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             elevation: 6,
-            shadowColor: Colors.black.withOpacity(0.2),
+            shadowColor: Colors.black.withValues(alpha: 0.2),
             child: ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
               title: Text(
                 '${ad.currency.toUpperCase()} - ${ad.amount}',
-                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+                style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 18),
                 overflow: TextOverflow.ellipsis,
               ),
               subtitle: Padding(
@@ -164,25 +168,31 @@ class AdsList extends StatelessWidget {
                   children: [
                     Text(
                       'Price: ${ad.fiatAmount} ${ad.fiatCurrency}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 14),
+                      style:
+                          const TextStyle(color: Colors.white70, fontSize: 14),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       'Payment: ${ad.paymentMethod}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 14),
+                      style:
+                          const TextStyle(color: Colors.white70, fontSize: 14),
                     ),
                   ],
                 ),
               ),
               trailing: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                 decoration: BoxDecoration(
                   color: _getStatusColor(ad.transferStatus),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
                   (ad.transferStatus ?? '').toUpperCase(),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                  style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12),
                 ),
               ),
             ),
@@ -208,132 +218,150 @@ class AdsList extends StatelessWidget {
   }
 }
 
-void _showEditDialog(BuildContext context, ad) {
+Future<void> _showEditDialog(BuildContext context, ad) async {
   final currencyController = TextEditingController(text: ad.currency);
   final amountController = TextEditingController(text: ad.amount.toString());
-  final fiatAmountController = TextEditingController(text: ad.fiatAmount.toString());
+  final fiatAmountController =
+      TextEditingController(text: ad.fiatAmount.toString());
   final fiatCurrencyController = TextEditingController(text: ad.fiatCurrency);
   final paymentMethodController = TextEditingController(text: ad.paymentMethod);
-  final paymentDetailsController = TextEditingController(text: ad.paymentDetails);
+  final paymentDetailsController =
+      TextEditingController(text: ad.paymentDetails);
 
   final P2pController controller = Get.find();
 
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: Colors.grey[900],
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-    ),
-    builder: (context) => Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-        left: 20,
-        right: 20,
-        top: 20,
+  try {
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.grey[900],
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Edit Ad',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                )),
-            const SizedBox(height: 20),
-
-            _buildDarkTextField(controller: currencyController, label: 'Currency'),
-            const SizedBox(height: 10),
-            _buildDarkTextField(
-              controller: amountController,
-              label: 'Amount',
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 10),
-            _buildDarkTextField(
-              controller: fiatAmountController,
-              label: 'Fiat Amount',
-              keyboardType: TextInputType.number,
-            ),
-            const SizedBox(height: 10),
-            _buildDarkTextField(controller: fiatCurrencyController, label: 'Fiat Currency'),
-            const SizedBox(height: 10),
-            _buildDarkTextField(controller: paymentMethodController, label: 'Payment Method'),
-            const SizedBox(height: 10),
-            _buildDarkTextField(
-              controller: paymentDetailsController,
-              label: 'Payment Details',
-              maxLines: 2,
-            ),
-            const SizedBox(height: 20),
-
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blueAccent,
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      builder: (context) => Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+          left: 20,
+          right: 20,
+          top: 20,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Edit Ad',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  )),
+              const SizedBox(height: 20),
+              _buildDarkTextField(
+                  controller: currencyController, label: 'Currency'),
+              const SizedBox(height: 10),
+              _buildDarkTextField(
+                controller: amountController,
+                label: 'Amount',
+                keyboardType: TextInputType.number,
               ),
-              onPressed: () async {
-                try {
-                  final editRequest = EditRequest(
-                    id: ad.id,
-                    currency: currencyController.text.trim().isEmpty
-                        ? ad.currency
-                        : currencyController.text.trim(),
-                    amount: amountController.text.trim().isEmpty
-                        ? ad.amount
-                        : double.parse(amountController.text.trim()),
-                    fiatAmount: fiatAmountController.text.trim().isEmpty
-                        ? ad.fiatAmount
-                        : double.parse(fiatAmountController.text.trim()),
-                    fiatCurrency: fiatCurrencyController.text.trim().isEmpty
-                        ? ad.fiatCurrency
-                        : fiatCurrencyController.text.trim(),
-                    paymentMethod: paymentMethodController.text.trim().isEmpty
-                        ? ad.paymentMethod
-                        : paymentMethodController.text.trim(),
-                    paymentDetails: paymentDetailsController.text.trim().isEmpty
-                        ? ad.paymentDetails
-                        : paymentDetailsController.text.trim(),
-                  );
+              const SizedBox(height: 10),
+              _buildDarkTextField(
+                controller: fiatAmountController,
+                label: 'Fiat Amount',
+                keyboardType: TextInputType.number,
+              ),
+              const SizedBox(height: 10),
+              _buildDarkTextField(
+                  controller: fiatCurrencyController, label: 'Fiat Currency'),
+              const SizedBox(height: 10),
+              _buildDarkTextField(
+                  controller: paymentMethodController, label: 'Payment Method'),
+              const SizedBox(height: 10),
+              _buildDarkTextField(
+                controller: paymentDetailsController,
+                label: 'Payment Details',
+                maxLines: 2,
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueAccent,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: () async {
+                  try {
+                    final editRequest = EditRequest(
+                      id: ad.id,
+                      currency: currencyController.text.trim().isEmpty
+                          ? ad.currency
+                          : currencyController.text.trim(),
+                      amount: amountController.text.trim().isEmpty
+                          ? ad.amount
+                          : double.parse(amountController.text.trim()),
+                      fiatAmount: fiatAmountController.text.trim().isEmpty
+                          ? ad.fiatAmount
+                          : double.parse(fiatAmountController.text.trim()),
+                      fiatCurrency: fiatCurrencyController.text.trim().isEmpty
+                          ? ad.fiatCurrency
+                          : fiatCurrencyController.text.trim(),
+                      paymentMethod: paymentMethodController.text.trim().isEmpty
+                          ? ad.paymentMethod
+                          : paymentMethodController.text.trim(),
+                      paymentDetails:
+                          paymentDetailsController.text.trim().isEmpty
+                              ? ad.paymentDetails
+                              : paymentDetailsController.text.trim(),
+                    );
 
-                  Navigator.pop(context);
+                    Navigator.pop(context);
 
-                  bool success = false;
-                  if (ad.tradeType.toLowerCase() == 'buy') {
-                    success = await controller.editBuyAd(editRequest);
-                  } else {
-                    success = await controller.editSellAd(editRequest);
+                    bool success = false;
+                    if (ad.tradeType.toLowerCase() == 'buy') {
+                      success = await controller.editBuyAd(editRequest);
+                    } else {
+                      success = await controller.editSellAd(editRequest);
+                    }
+
+                    Get.snackbar(
+                      success ? 'Success' : 'Error',
+                      success
+                          ? 'Ad updated successfully.'
+                          : 'Failed to update ad.',
+                      backgroundColor:
+                          success ? Colors.green : Colors.redAccent,
+                      colorText: Colors.white,
+                      snackPosition: SnackPosition.BOTTOM,
+                    );
+                  } catch (e) {
+                    Get.snackbar(
+                      'Error',
+                      'An error occurred: $e',
+                      backgroundColor: Colors.red,
+                      colorText: Colors.white,
+                      snackPosition: SnackPosition.BOTTOM,
+                    );
                   }
-
-                  Get.snackbar(
-                    success ? 'Success' : 'Error',
-                    success ? 'Ad updated successfully.' : 'Failed to update ad.',
-                    backgroundColor: success ? Colors.green : Colors.redAccent,
-                    colorText: Colors.white,
-                    snackPosition: SnackPosition.BOTTOM,
-                  );
-                } catch (e) {
-                  Navigator.pop(context);
-                  Get.snackbar(
-                    'Error',
-                    'An error occurred: $e',
-                    backgroundColor: Colors.red,
-                    colorText: Colors.white,
-                    snackPosition: SnackPosition.BOTTOM,
-                  );
-                }
-              },
-              child: const Text('Update', style: TextStyle(color: Colors.white, fontSize: 16)),
-            ),
-            const SizedBox(height: 10),
-          ],
+                },
+                child: const Text('Update',
+                    style: TextStyle(color: Colors.white, fontSize: 16)),
+              ),
+              const SizedBox(height: 10),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  } finally {
+    currencyController.dispose();
+    amountController.dispose();
+    fiatAmountController.dispose();
+    fiatCurrencyController.dispose();
+    paymentMethodController.dispose();
+    paymentDetailsController.dispose();
+  }
 }
 
 Widget _buildDarkTextField({
@@ -363,4 +391,3 @@ Widget _buildDarkTextField({
     ),
   );
 }
-

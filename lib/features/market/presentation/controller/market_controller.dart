@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:bitvest/features/market/data/repos/market_repo/market_repo.dart';
 import 'package:get/get.dart';
 
@@ -23,14 +24,12 @@ class MarketController extends GetxController {
     fetchFavouritesList();
   }
 
-
   Future<void> refreshData() async {
     errorMessage.value = '';
 
-      await fetchCoinsList();
-      await fetchNewList();
-      await fetchFavouritesList();
-
+    await fetchCoinsList();
+    await fetchNewList();
+    await fetchFavouritesList();
   }
 
   Future<void> fetchCoinsList() async {
@@ -43,7 +42,7 @@ class MarketController extends GetxController {
           errorMessage.value = failure.message;
         },
         (marketModel) {
-          print(marketModel);
+          debugPrint(marketModel.toString());
           marketData.value = marketModel.coins;
         },
       );
@@ -82,10 +81,10 @@ class MarketController extends GetxController {
       result.fold(
         (failure) {
           errorMessage.value = failure.message;
-          print("❌ Error fetchFavouritesList: ${failure.message}");
+          debugPrint("❌ Error fetchFavouritesList: ${failure.message}");
         },
         (marketModel) {
-          print("trueeeeee: ${marketModel.data}");
+          debugPrint("trueeeeee: ${marketModel.data}");
 
           favouritesData.assignAll(marketModel.data ?? []);
         },

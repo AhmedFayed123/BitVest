@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
@@ -25,7 +25,7 @@ class VerificationScreen extends StatelessWidget {
         automaticallyImplyLeading: false,
         // iconTheme: const IconThemeData(color: kWhiteColor),
         title: Text(Strings.verifyCode.tr,
-            style: TextStyle(color: kWhiteColor)),
+            style: const TextStyle(color: kWhiteColor)),
       ),
       body: SingleChildScrollView(
         child: Padding(

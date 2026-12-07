@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -47,9 +47,9 @@ class AllList extends StatelessWidget {
           onRefresh: controller.refreshData,
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            child: Container(
+            child: SizedBox(
               height: 500.h,
-              child: Center(
+              child: const Center(
                 child: Text(
                   "No Coins Available",
                   style: TextStyle(color: Colors.white),

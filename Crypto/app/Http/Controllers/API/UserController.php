@@ -16,11 +16,13 @@ class UserController extends Controller
 {
     public function index()
     {
-        return User::all();
+        return response()->json([Auth::user()->only(['id', 'name', 'email', 'created_at', 'updated_at'])]);
     }
 
     public function profile(User $user)
     {
+        abort_unless((int) Auth::id() === (int) $user->id, 403);
+
         // Get the first media item in the profile_pictures collection
         $profilePicture = $user->getFirstMedia('profile_pictures');
 
@@ -58,7 +60,7 @@ class UserController extends Controller
             return response()->json([
                 'message' => 'Authentication successful',
                 'token' => $token,
-                'user' => $user, // Optional: Include user details
+                'user' => $user->only(['id', 'name', 'email', 'email_verified_at']),
             ], 200);
         }
 
@@ -70,6 +72,8 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
+        abort_unless((int) Auth::id() === (int) $user->id, 403);
+
         try {
             // Log request data for debugging
             Log::info('Request Data:', [
@@ -132,6 +136,8 @@ class UserController extends Controller
             return response()->json(['message' => 'User not found'], 404);
         }
 
-        return response()->json($user);
+        abort_unless((int) Auth::id() === (int) $user->id, 403);
+
+        return response()->json($user->only(['id', 'name', 'email', 'created_at', 'updated_at']));
     }
 }

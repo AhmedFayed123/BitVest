@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -30,7 +30,7 @@ class LoginScreen extends StatelessWidget {
         iconTheme: const IconThemeData(color: kWhiteColor),
         title: Text(
           Strings.login.tr,
-          style: TextStyle(color: kWhiteColor),
+          style: const TextStyle(color: kWhiteColor),
         ),
       ),
       body: SingleChildScrollView(
@@ -137,7 +137,7 @@ class LoginScreen extends StatelessWidget {
                         onPressed: controller.login,
                         isLoading: controller.isLoading.value,
                       )),
-                  OrLineWidget(),
+                  const OrLineWidget(),
                   CustomSocialButton(
                     title: 'continue_with_google'.tr,
                     icon: Assets.imagesGoogle,
@@ -146,8 +146,8 @@ class LoginScreen extends StatelessWidget {
                     borderColor: kPrimaryTextColor,
                     onPressed: () async {
                       final idToken = await googleSignIn();
-                      print('idToken');
-                      print(idToken);
+                      debugPrint('idToken');
+                      debugPrint(idToken);
                       if (idToken != null) {
                         await controller.loginWithGoogle(idToken);
                       } else {

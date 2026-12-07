@@ -20,20 +20,24 @@ use Illuminate\Support\Facades\Route;
 
 Route::group(['name' => 'App\Http\Controllers\Api'], function () {
 
-    Route::apiResource('users', UserController::class);
+    Route::middleware('auth:sanctum')->group(function () {
+        // The app only needs authenticated self-service read/update endpoints.
+        Route::apiResource('users', UserController::class)
+            ->only(['index', 'show', 'update']);
+    });
 
-    Route::post('/register', [RegisterController::class, 'register']);  // Step 2 - Verify OTP
-    Route::post('/verify-otp', [RegisterController::class, 'verifyOtp']);  // Step 2 - Verify OTP
-    Route::post('/set-password', [RegisterController::class, 'setPassword']);
-    Route::post('/forget-password', [ResetPasswordController::class, 'sendResetOtp']);
-    Route::post('/verify-password-otp', [ResetPasswordController::class, 'verifyResetPasswordOtp']);
-    Route::post('/reset-password', [ResetPasswordController::class, 'reset']);
-    Route::post('auth', [UserController::class, 'auth']);
+    Route::post('/register', [RegisterController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/verify-otp', [RegisterController::class, 'verifyOtp'])->middleware('throttle:10,1');
+    Route::post('/set-password', [RegisterController::class, 'setPassword'])->middleware('throttle:5,1');
+    Route::post('/forget-password', [ResetPasswordController::class, 'sendResetOtp'])->middleware('throttle:5,1');
+    Route::post('/verify-password-otp', [ResetPasswordController::class, 'verifyResetPasswordOtp'])->middleware('throttle:10,1');
+    Route::post('/reset-password', [ResetPasswordController::class, 'reset'])->middleware('throttle:5,1');
+    Route::post('auth', [UserController::class, 'auth'])->middleware('throttle:10,1');
 
     //----------- Google Sign-In Routes -------------//
 
 
-    Route::post('/google/token-login', [RegisterController::class, 'googleTokenLogin']);
+    Route::post('/google/token-login', [RegisterController::class, 'googleTokenLogin'])->middleware('throttle:10,1');
 
     //----------- Google Sign-In Routes -------------//
 
@@ -56,7 +60,7 @@ Route::group(['name' => 'App\Http\Controllers\Api'], function () {
 
         Route::post('/put-favourites',  [FavouritesController::class, 'add']);
         Route::get('/users/{user}/favourites', [FavouritesController::class, 'show']);
-        Route::delete('/users/{user}/favourites', [FavouritesController::class, 'destroy']);
+        Route::delete('/users/{user}/favourites/{favourite}', [FavouritesController::class, 'destroy']);
 
         Route::post('/buy-crypto', [CryptoController::class, 'buyCrypto']);
         Route::post('/sell-crypto', [CryptoController::class, 'sellCrypto']);
@@ -135,7 +139,7 @@ Route::group(['name' => 'App\Http\Controllers\Api'], function () {
         Route::post('/futures/positions/close/{positionId}', [FutureWalletSimController::class, 'closePosition']);
 
         // 4. Update PnL and Check Liquidation
-        Route::post('/futures/positions/update-pnl/{userId}', [FutureWalletSimController::class, 'updatePnL']);
+        Route::post('/futures/positions/update-pnl/{positionId}', [FutureWalletSimController::class, 'updatePnL']);
 
 
         Route::get('/futures/wallet', [FutureWalletSimController::class, 'getUserFutureWallets']);

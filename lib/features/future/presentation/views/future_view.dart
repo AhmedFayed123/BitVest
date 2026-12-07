@@ -1,7 +1,7 @@
 import 'package:bitvest/features/future/presentation/views/position_item.dart';
 import 'package:bitvest/features/future/presentation/views/position_screen.dart';
 import 'package:bitvest/features/trade/presentation/views/coin_details_view.dart'; // تأكد من استيراده
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -110,7 +110,8 @@ class FutureView extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(16.r),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: Colors.deepPurple.withOpacity(0.3),
+                                    color: Colors.deepPurple
+                                        .withValues(alpha: 0.3),
                                     blurRadius: 10,
                                     offset: const Offset(0, 4),
                                   ),
@@ -141,8 +142,9 @@ class FutureView extends StatelessWidget {
                     SizedBox(height: 20.h),
                   ],
                   Obx(() {
-                    if (controller.openPositions.isEmpty)
+                    if (controller.openPositions.isEmpty) {
                       return const SizedBox();
+                    }
 
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -171,8 +173,9 @@ class FutureView extends StatelessWidget {
                     );
                   }),
                   Obx(() {
-                    if (controller.closedPositions.isEmpty)
+                    if (controller.closedPositions.isEmpty) {
                       return const SizedBox();
+                    }
 
                     // كم صفقة نعرض؟
                     final countToShow = _showAllClosed.value
@@ -204,26 +207,24 @@ class FutureView extends StatelessWidget {
                         ),
                         if (controller.closedPositions.length > 2)
                           Align(
-                            alignment: Alignment.center,
-                            child: TextButton.icon(
-                              onPressed: () => _showAllClosed.toggle(),
-                              icon: Icon(
-                                _showAllClosed.value
-                                    ? Icons.keyboard_arrow_up
-                                    : Icons.keyboard_arrow_down,
-                                color: kAmberColor,
-                              ),
-                              label: Text(
-                                _showAllClosed.value ? 'Less' : 'More',
-                                style: TextStyle(
+                              alignment: Alignment.center,
+                              child: TextButton.icon(
+                                onPressed: () => _showAllClosed.toggle(),
+                                icon: Icon(
+                                  _showAllClosed.value
+                                      ? Icons.keyboard_arrow_up
+                                      : Icons.keyboard_arrow_down,
                                   color: kAmberColor,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14.sp,
                                 ),
-                              ),
-                            )
-
-                          ),
+                                label: Text(
+                                  _showAllClosed.value ? 'Less' : 'More',
+                                  style: TextStyle(
+                                    color: kAmberColor,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14.sp,
+                                  ),
+                                ),
+                              )),
                       ],
                     );
                   }),
@@ -400,11 +401,12 @@ class FutureView extends StatelessWidget {
   }
 }
 
-void showTransferBackDialog(BuildContext context, FutureController controller) {
+Future<void> showTransferBackDialog(
+    BuildContext context, FutureController controller) async {
   FuturesAvailableCoins? selectedCoin;
   final amountController = TextEditingController();
 
-  showModalBottomSheet(
+  await showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.grey[900],
@@ -435,9 +437,9 @@ void showTransferBackDialog(BuildContext context, FutureController controller) {
                 ),
               ),
               const SizedBox(height: 20),
-              Text(
+              const Text(
                 "Select Coin",
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -457,8 +459,8 @@ void showTransferBackDialog(BuildContext context, FutureController controller) {
                     iconEnabledColor: Colors.white,
                     dropdownColor: Colors.grey[850],
                     // درجة رمادي وسط
-                    hint: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    hint: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
                         'Choose a coin',
                         style: TextStyle(color: Colors.white60, fontSize: 14),
@@ -530,14 +532,14 @@ void showTransferBackDialog(BuildContext context, FutureController controller) {
                 ),
               ),
               const SizedBox(height: 16),
-              Text(
+              const Text(
                 "Amount",
                 style: TextStyle(color: Colors.white70, fontSize: 14),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: amountController,
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 style: const TextStyle(color: Colors.white),
                 decoration: _darkInputDecoration(hintText: "e.g. 0.1"),
               ),
@@ -622,6 +624,7 @@ void showTransferBackDialog(BuildContext context, FutureController controller) {
       ),
     ),
   );
+  amountController.dispose();
 }
 
 Widget _closedItem(FuturesPosition position) {
@@ -646,7 +649,7 @@ Widget _closedItem(FuturesPosition position) {
         Text('Leverage: x${position.leverage}',
             style: const TextStyle(color: Colors.white70)),
         Text(
-          'Closed At: ${position.updatedAt?.toString().split('T').first}',
+          'Closed At: ${position.updatedAt.toString().split('T').first}',
           style: const TextStyle(color: Colors.white54),
         ),
       ],

@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:bitvest/core/constant/colors.dart';
 import 'package:bitvest/core/constant/styles.dart';
 
 class CustomWalletButton extends StatelessWidget {
@@ -29,9 +28,9 @@ class CustomWalletButton extends StatelessWidget {
               height: 56.h,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.05),
+                color: Colors.white.withValues(alpha: 0.05),
                 border: Border.all(
-                  color: Colors.white.withOpacity(0.08),
+                  color: Colors.white.withValues(alpha: 0.08),
                 ),
               ),
               child: Center(
@@ -46,7 +45,7 @@ class CustomWalletButton extends StatelessWidget {
             Text(
               title,
               style: AppStyles.textStyle12regular.copyWith(
-                color: Colors.white.withOpacity(0.85),
+                color: Colors.white.withValues(alpha: 0.85),
                 fontWeight: FontWeight.w500,
               ),
             ),

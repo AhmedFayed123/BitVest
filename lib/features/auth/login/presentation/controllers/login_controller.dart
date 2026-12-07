@@ -1,5 +1,5 @@
 import 'package:dartz/dartz.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../../../core/constant/strings.dart';
 import '../../../../../core/errors/server_failures.dart';
@@ -22,22 +22,22 @@ class LoginController extends GetxController {
   void togglePasswordVisibility() {
     isPasswordVisible.value = !isPasswordVisible.value;
   }
+
   Future<void> loginWithGoogle(String idToken) async {
     isLoading.value = true;
 
     try {
       final googleRequest = GoogleLoginRequest(idToken: idToken);
 
-      Either<Failure, LoginModel> result = await sl<LoginRepo>().googleLogin(googleRequest);
+      Either<Failure, LoginModel> result =
+          await sl<LoginRepo>().googleLogin(googleRequest);
 
-      isLoading.value = false;
-
-      result.fold(
-            (failure) {
+      await result.fold<Future<void>>(
+        (failure) async {
           Get.snackbar('Error', failure.message,
               backgroundColor: Colors.red, snackPosition: SnackPosition.BOTTOM);
         },
-            (loginModel) async {
+        (loginModel) async {
           if (loginModel.token != null && loginModel.user != null) {
             // حفظ بيانات المستخدم
             await sl<StorageService>().saveUserSession(
@@ -61,10 +61,11 @@ class LoginController extends GetxController {
         },
       );
     } catch (e) {
-      isLoading.value = false;
       Get.snackbar('Error', 'An unexpected error occurred: $e',
           backgroundColor: Colors.red, snackPosition: SnackPosition.BOTTOM);
-      print(e);
+      debugPrint(e.toString());
+    } finally {
+      isLoading.value = false;
     }
   }
 
@@ -82,10 +83,8 @@ class LoginController extends GetxController {
       Either<Failure, LoginModel> result =
           await sl<LoginRepo>().login(loginRequest);
 
-      isLoading.value = false;
-
-      result.fold(
-        (failure) {
+      await result.fold<Future<void>>(
+        (failure) async {
           Get.snackbar('Error', failure.message,
               backgroundColor: Colors.red, snackPosition: SnackPosition.BOTTOM);
         },
@@ -117,10 +116,18 @@ class LoginController extends GetxController {
         },
       );
     } catch (e) {
-      isLoading.value = false;
       Get.snackbar('Error', 'An unexpected error occurred: $e',
           backgroundColor: Colors.red, snackPosition: SnackPosition.BOTTOM);
-      print(e);
+      debugPrint(e.toString());
+    } finally {
+      isLoading.value = false;
     }
+  }
+
+  @override
+  void onClose() {
+    emailController.dispose();
+    passwordController.dispose();
+    super.onClose();
   }
 }

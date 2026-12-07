@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
 final GoogleSignIn _googleSignIn = GoogleSignIn(
@@ -18,16 +19,17 @@ Future<String?> googleSignIn() async {
     final idToken = auth.idToken;
     return idToken; // هذا هو الـ id_token
   } catch (error) {
-    print('Error signing in with Google: $error');
+    debugPrint('Error signing in with Google: $error');
     return null;
   }
 }
+
 class GoogleLoginRequest {
   final String idToken;
 
   GoogleLoginRequest({required this.idToken});
 
   Map<String, dynamic> toJson() => {
-    'id_token': idToken,
-  };
+        'id_token': idToken,
+      };
 }

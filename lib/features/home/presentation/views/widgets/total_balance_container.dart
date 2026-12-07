@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -135,7 +135,7 @@ class TotalBalanceContainer extends StatelessWidget {
                                           fontSize: 16, color: Colors.white)),
                                   onPressed: () {
                                     Get.back();
-                                    Get.to(() => P2pView());
+                                    Get.to(() => const P2pView());
                                   },
                                 ),
                                 const SizedBox(height: 10),
@@ -184,7 +184,7 @@ class TotalBalanceContainer extends StatelessWidget {
                                           fontSize: 16, color: Colors.white)),
                                   onPressed: () {
                                     Get.back();
-                                    Get.to(() => DepositView());
+                                    Get.to(() => const DepositView());
                                   },
                                 ),
                                 const SizedBox(height: 15),
@@ -204,7 +204,7 @@ class TotalBalanceContainer extends StatelessWidget {
                                           fontSize: 16, color: Colors.white)),
                                   onPressed: () {
                                     Get.back();
-                                    Get.to(() => P2pView());
+                                    Get.to(() => const P2pView());
                                   },
                                 ),
                                 const SizedBox(height: 10),

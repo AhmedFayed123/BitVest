@@ -2,7 +2,7 @@ import 'package:bitvest/features/market/presentation/views/widgets/all_list.dart
 import 'package:bitvest/features/market/presentation/views/widgets/favourites_list.dart';
 import 'package:bitvest/features/market/presentation/views/widgets/hot_list.dart';
 import 'package:bitvest/features/market/presentation/views/widgets/new_list.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../../../core/components/widgets/custom_tab_bar.dart';
 
 
@@ -14,19 +14,19 @@ class MarketView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: const Text(
           'Market',
         ),
       ),
-      body: CustomTabBar(
+      body: const CustomTabBar(
         tabBarViewHeight: 580,
-        tabs: const [
+        tabs: [
           Tab(text: "All"),
           Tab(text: "Hot"),
           Tab(text: "New"),
           Tab(text: "Favorites"),
         ],
-        tabBarViewChildren: const [
+        tabBarViewChildren: [
           AllList(),
           HotList(),
           NewList(),

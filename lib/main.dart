@@ -1,5 +1,6 @@
 import 'package:bitvest/core/constant/styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart' as legacy_material;
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
@@ -24,7 +25,7 @@ void main() async {
   ]);
 
   await ServiceLocator().init();
-  await DioHelper.init();
+  DioHelper.init();
 
   await GetStorage.init();
 
@@ -49,19 +50,22 @@ class MyApp extends StatelessWidget {
         return GetMaterialApp(
           debugShowCheckedModeBanner: false,
           title: Strings.appName,
-          theme: ThemeData(
-            bottomNavigationBarTheme: BottomNavigationBarThemeData(
+          theme: legacy_material.ThemeData(
+            bottomNavigationBarTheme:
+                const legacy_material.BottomNavigationBarThemeData(
               backgroundColor: kPrimaryColor,
             ),
             scaffoldBackgroundColor: kBackgroundColor,
-            appBarTheme: AppBarTheme(
-              color: kBackgroundColor,
-              iconTheme: IconThemeData(color: kWhiteColor),
+            appBarTheme: legacy_material.AppBarTheme(
+              backgroundColor: kBackgroundColor,
+              iconTheme: const legacy_material.IconThemeData(color: kWhiteColor),
               titleTextStyle: AppStyles.textStyle16regular,
             ),
             fontFamily: Strings.kPoppins,
             useMaterial3: true,
           ),
+          builder: (context, child) =>
+              MaterialUiCompatibilityBridge(child: child!),
           translations: LocaleStrings(),
           // إضافة الترجمة
           locale: Get.locale ?? const Locale('en'),

@@ -1,5 +1,5 @@
 import 'package:bitvest/core/constant/colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../data/models/get_ads_model/Data.dart';
 import '../../controller/p2p_controller.dart';

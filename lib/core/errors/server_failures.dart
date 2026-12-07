@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 
 abstract class Failure {
@@ -11,10 +12,10 @@ class ServerFailure extends Failure {
   // Factory method to create ServerFailure from DioException
   factory ServerFailure.fromDioError(DioException dioError) {
     final errorMessage = dioError.message ?? 'Unknown error';
-    print('DioException: $errorMessage');
-    print('DioException Type: ${dioError.type}');
-    print('Response Data: ${dioError.response?.data}');
-    print('Status Code: ${dioError.response?.statusCode}');
+    debugPrint('DioException: $errorMessage');
+    debugPrint('DioException Type: ${dioError.type}');
+    debugPrint('Response Data: ${dioError.response?.data}');
+    debugPrint('Status Code: ${dioError.response?.statusCode}');
 
     switch (dioError.type) {
       case DioExceptionType.connectionTimeout:
@@ -36,22 +37,27 @@ class ServerFailure extends Failure {
         return const ServerFailure('Request to the server was canceled.');
 
       case DioExceptionType.unknown:
-        if (dioError.message != null && dioError.message!.contains('SocketException')) {
+        if (dioError.message != null &&
+            dioError.message!.contains('SocketException')) {
           return const ServerFailure('No internet connection.');
         }
-        return ServerFailure('Unexpected error: ${dioError.error?.toString() ?? 'Unknown error'}');
+        return ServerFailure(
+            'Unexpected error: ${dioError.error?.toString() ?? 'Unknown error'}');
 
       default:
-        return const ServerFailure('An unknown error occurred, please try again.');
+        return const ServerFailure(
+            'An unknown error occurred, please try again.');
     }
   }
 
   // Factory method to create ServerFailure from the response
   factory ServerFailure.fromResponse(int? statusCode, dynamic response) {
-    print('Handling error response: StatusCode = $statusCode, Response = $response');
+    debugPrint(
+        'Handling error response: StatusCode = $statusCode, Response = $response');
 
     if (statusCode == null) {
-      return const ServerFailure('An unknown error occurred, please try again.');
+      return const ServerFailure(
+          'An unknown error occurred, please try again.');
     }
 
     switch (statusCode) {
@@ -64,13 +70,15 @@ class ServerFailure extends Failure {
         return ServerFailure(errorMessage);
 
       case 404:
-        return ServerFailure(response?['message'] ?? 'The requested resource was not found.');
+        return ServerFailure(
+            response?['message'] ?? 'The requested resource was not found.');
 
       case 500:
         return const ServerFailure('Internal server error, please try later.');
 
       default:
-        return ServerFailure('Error $statusCode: ${response?['message'] ?? 'An error occurred, please try again.'}');
+        return ServerFailure(
+            'Error $statusCode: ${response?['message'] ?? 'An error occurred, please try again.'}');
     }
   }
 }

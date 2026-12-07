@@ -1,5 +1,5 @@
 import 'package:bitvest/core/constant/colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../controller/p2p_controller.dart';
@@ -23,7 +23,7 @@ class P2pAdForm extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.1),
+              color: Colors.black.withValues(alpha: 0.1),
               blurRadius: 5,
               offset: const Offset(0, 3),
             )
@@ -52,7 +52,7 @@ class P2pAdForm extends StatelessWidget {
               onChanged: controller.price,
               hint: 'Ex: 15000',
             ),
-             SizedBox(height: 10.h),
+            SizedBox(height: 10.h),
             _buildPaymentDropdown(controller),
             SizedBox(height: 10.h),
             _buildTextField(
@@ -126,7 +126,7 @@ class P2pAdForm extends StatelessWidget {
       final items = controller.postAdPayments;
 
       return DropdownButtonFormField<String>(
-        value: items.contains(current) ? current : items.first,
+        initialValue: items.contains(current) ? current : items.first,
         dropdownColor: Colors.grey[900],
         decoration: InputDecoration(
           labelText: 'Payment Method',

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../controller/trade_controller.dart';
@@ -9,11 +9,11 @@ class BuyScreen extends StatefulWidget {
   final double marketPrice;
 
   const BuyScreen({
-    Key? key,
+    super.key,
     required this.cryptoName,
     required this.cryptoId,
     required this.marketPrice,
-  }) : super(key: key);
+  });
 
   @override
   State<BuyScreen> createState() => _BuyScreenState();
@@ -45,9 +45,9 @@ class _BuyScreenState extends State<BuyScreen> {
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.5),
+                color: Colors.black.withValues(alpha: 0.5),
                 blurRadius: 4,
-                offset: Offset(0, 2),
+                offset: const Offset(0, 2),
               ),
             ],
           ),
@@ -57,7 +57,7 @@ class _BuyScreenState extends State<BuyScreen> {
               Container(
                 margin: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.1),
+                  color: Colors.white.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: IconButton(
@@ -115,7 +115,7 @@ class _BuyScreenState extends State<BuyScreen> {
             TextField(
               controller: amountController,
               keyboardType:
-              const TextInputType.numberWithOptions(decimal: true),
+                  const TextInputType.numberWithOptions(decimal: true),
               style: const TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.bold,
@@ -123,14 +123,12 @@ class _BuyScreenState extends State<BuyScreen> {
               textAlign: TextAlign.center,
               decoration: InputDecoration(
                 hintText: '0.00 ${widget.cryptoId.toUpperCase()}',
-                hintStyle:
-                TextStyle(color: Colors.grey.shade600, fontSize: 20),
+                hintStyle: TextStyle(color: Colors.grey.shade600, fontSize: 20),
                 filled: true,
                 fillColor: Colors.grey.shade900,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(10),
-                  borderSide:
-                  const BorderSide(color: Colors.green, width: 2),
+                  borderSide: const BorderSide(color: Colors.green, width: 2),
                 ),
               ),
               onChanged: (value) {
@@ -154,18 +152,18 @@ class _BuyScreenState extends State<BuyScreen> {
               child: ElevatedButton(
                 onPressed: amount > 0
                     ? () async {
-                  await tradeController.buyCrypto(
-                      widget.cryptoId, amount);
+                        await tradeController.buyCrypto(
+                            widget.cryptoId, amount);
 
-                  setState(() {
-                    amount = 0;
-                    amountController.clear();
-                  });
-                }
+                        setState(() {
+                          amount = 0;
+                          amountController.clear();
+                        });
+                      }
                     : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.green,
-                  disabledBackgroundColor: Colors.green.withOpacity(0.3),
+                  disabledBackgroundColor: Colors.green.withValues(alpha: 0.3),
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12)),

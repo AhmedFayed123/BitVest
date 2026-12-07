@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:bitvest/features/wallet/data/models/transaction_history/transaction_response.dart';
 import 'package:get/get.dart';
 import 'package:dartz/dartz.dart';
@@ -19,12 +20,9 @@ class WalletController extends GetxController {
   var isWalletsLoading = false.obs;
   var walletsErrorMessage = RxnString();
 
-
   var transactionHistory = Rxn<TransactionsResponse>();
   var isTransactionLoading = false.obs;
   var transactionErrorMessage = RxnString();
-
-
 
   @override
   void onInit() {
@@ -40,16 +38,18 @@ class WalletController extends GetxController {
     transactionErrorMessage.value = null;
 
     try {
-      Either<Failure, TransactionsResponse> result = await walletRepo.transactionHistory();
+      Either<Failure, TransactionsResponse> result =
+          await walletRepo.transactionHistory();
 
       result.fold(
-            (failure) {
+        (failure) {
           transactionErrorMessage.value = failure.message;
-          print("❌ Transaction Error: ${failure.message}");
+          debugPrint("❌ Transaction Error: ${failure.message}");
         },
-            (data) {
+        (data) {
           transactionHistory.value = data;
-          print("✅ Transaction History Loaded: ${data.transactions.length} items");
+          debugPrint(
+              "✅ Transaction History Loaded: ${data.transactions.length} items");
         },
       );
     } catch (e) {
@@ -58,7 +58,6 @@ class WalletController extends GetxController {
       isTransactionLoading.value = false;
     }
   }
-
 
   Future<void> _initializeWalletData() async {
     isLoading.value = true;
@@ -80,25 +79,23 @@ class WalletController extends GetxController {
       Either<Failure, BalanceModel> result = await walletRepo.getBalance();
 
       result.fold(
-            (failure) {
+        (failure) {
           errorMessage.value = failure.message;
-          print("❌ Balance Error: ${failure.message}");
+          debugPrint("❌ Balance Error: ${failure.message}");
         },
-            (data) {
+        (data) {
           balance.value = data;
-          print('999999999');
-          print("✅ Balance Loaded: ${data.data}");
+          debugPrint('999999999');
+          debugPrint("✅ Balance Loaded: ${data.data}");
         },
       );
     } catch (e) {
       errorMessage.value = "حدث خطأ غير متوقع";
-      print("❌ Exception in getBalance: $e");
+      debugPrint("❌ Exception in getBalance: $e");
     } finally {
       isLoading.value = false;
     }
   }
-
-
 
   Future<void> getWallets() async {
     if (isWalletsLoading.value) return;
@@ -109,13 +106,13 @@ class WalletController extends GetxController {
       Either<Failure, WalletsModel> result = await walletRepo.getWallets();
 
       result.fold(
-            (failure) {
+        (failure) {
           walletsErrorMessage.value = failure.message;
-          print("❌ Error: ${failure.message}");
+          debugPrint("❌ Error: ${failure.message}");
         },
-            (data) {
+        (data) {
           wallets.value = data;
-          print("✅ Wallets updated: ${wallets.value.data}");
+          debugPrint("✅ Wallets updated: ${wallets.value.data}");
         },
       );
     } catch (e) {
@@ -124,5 +121,4 @@ class WalletController extends GetxController {
       isWalletsLoading.value = false;
     }
   }
-
 }

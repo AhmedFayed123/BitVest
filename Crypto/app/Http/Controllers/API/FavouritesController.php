@@ -22,6 +22,8 @@ class FavouritesController extends Controller
 
     public function show(User $user)
     {
+        abort_unless((int) Auth::id() === (int) $user->id, 403);
+
         // Fetch user's favourite coin IDs
         $favourites = Favourite::where('user_id', $user->id)->pluck('currency')->toArray();
     
@@ -88,6 +90,8 @@ class FavouritesController extends Controller
 
 public function destroy(User $user, Favourite $favourite , Request $request)
     {
+        abort_unless((int) Auth::id() === (int) $user->id, 403);
+
         $target = Favourite::where('user_id', $user->id)
             ->where('id', $favourite->id)
             ->first();

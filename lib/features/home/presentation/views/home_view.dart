@@ -1,6 +1,6 @@
 import 'package:bitvest/features/home/presentation/views/widgets/drawer_body.dart';
 import 'package:bitvest/features/home/presentation/views/widgets/home_view_body.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../../../../core/constant/colors.dart';
@@ -24,17 +24,17 @@ class HomeView extends StatelessWidget {
       HomeViewBody(
         scaffoldKey: scaffoldKey,
       ),
-      MarketView(),
-      TradeView(
+      const MarketView(),
+      const TradeView(
         coinId: 'bitcoin',
       ),
-      FutureView(),
-      WalletView(),
+      const FutureView(),
+      const WalletView(),
     ];
     return SafeArea(
       child: Scaffold(
         key: scaffoldKey,
-        drawer: DrawerBody(),
+        drawer: const DrawerBody(),
         body: Obx(() => _pages[_bottomNavController.selectedIndex.value]),
         bottomNavigationBar: Obx(
           () => BottomNavigationBar(
@@ -44,27 +44,27 @@ class HomeView extends StatelessWidget {
             items: <BottomNavigationBarItem>[
               BottomNavigationBarItem(
                 backgroundColor: kPrimaryColor,
-                icon: Icon(Icons.home),
+                icon: const Icon(Icons.home),
                 label: "Home".tr,
               ),
               BottomNavigationBarItem(
                 backgroundColor: kPrimaryColor,
-                icon: Icon(Icons.show_chart),
+                icon: const Icon(Icons.show_chart),
                 label: "Market".tr,
               ),
               BottomNavigationBarItem(
                 backgroundColor: kPrimaryColor,
-                icon: Icon(Icons.candlestick_chart),
+                icon: const Icon(Icons.candlestick_chart),
                 label: "Trade".tr,
               ),
               BottomNavigationBarItem(
                 backgroundColor: kPrimaryColor,
-                icon: Icon(Icons.swap_calls),
+                icon: const Icon(Icons.swap_calls),
                 label: "Future".tr,
               ),
               BottomNavigationBarItem(
                 backgroundColor: kPrimaryColor,
-                icon: Icon(Icons.account_balance_wallet),
+                icon: const Icon(Icons.account_balance_wallet),
                 label: "Wallet".tr,
               ),
             ],

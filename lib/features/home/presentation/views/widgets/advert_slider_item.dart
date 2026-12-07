@@ -1,12 +1,13 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdvertSliderItem extends StatelessWidget {
   final String imageUrl;
   final String text;
 
-  const AdvertSliderItem({super.key, required this.imageUrl, required this.text});
+  const AdvertSliderItem(
+      {super.key, required this.imageUrl, required this.text});
 
   @override
   Widget build(BuildContext context) {
@@ -29,13 +30,14 @@ class AdvertSliderItem extends StatelessWidget {
             errorWidget: (_, __, ___) => Container(
               color: Colors.black45,
               alignment: Alignment.center,
-              child: const Icon(Icons.image_not_supported, color: Colors.white70, size: 24),
+              child: const Icon(Icons.image_not_supported,
+                  color: Colors.white70, size: 24),
             ),
           ),
           Container(
             alignment: Alignment.bottomCenter,
             padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
-            color: Colors.black.withOpacity(0.4),
+            color: Colors.black.withValues(alpha: 0.4),
             child: Text(
               text,
               maxLines: 2,

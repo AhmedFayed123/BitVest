@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/constant/strings.dart';
@@ -27,7 +27,7 @@ class ResetPasswordController extends GetxController {
     isLoading.value = true;
     try {
       final request = ResetPasswordRequest(
-        email: email!,
+        email: email,
         password: newPasswordController.text,
         passwordConfirmation: confirmPasswordController.text,
       );

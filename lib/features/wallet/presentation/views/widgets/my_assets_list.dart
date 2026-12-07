@@ -1,6 +1,6 @@
 import 'package:bitvest/features/wallet/presentation/controllers/wallet_controller.dart';
 import 'package:bitvest/features/wallet/presentation/views/widgets/wallet_asset_item.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 

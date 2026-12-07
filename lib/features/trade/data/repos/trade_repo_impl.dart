@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:bitvest/features/trade/data/models/Coin_data_model.dart';
 import 'package:bitvest/features/trade/data/models/buy_sell_model/Buy_sell_model.dart';
 import 'package:bitvest/features/trade/data/repos/trade_repo.dart';
@@ -39,12 +40,12 @@ class TradeRepoImpl extends TradeRepo {
         data: {
           "currency": currency,
           "amount": parsedAmount % 1 == 0
-              ? double.parse("${parsedAmount.toStringAsFixed(1)}")
+              ? double.parse(parsedAmount.toStringAsFixed(1))
               : double.parse(parsedAmount.toStringAsFixed(8)),
         },
       );
-      print('vvvvvvvvvvv');
-      print(response.data);
+      debugPrint('vvvvvvvvvvv');
+      debugPrint(response.data);
       return right(BuySellModel.fromJson(response.data));
     } on DioException catch (e) {
       return left(ServerFailure.fromDioError(e));
@@ -64,12 +65,12 @@ class TradeRepoImpl extends TradeRepo {
         data: {
           "currency": currency,
           "amount": parsedAmount % 1 == 0
-              ? double.parse("${parsedAmount.toStringAsFixed(1)}")
+              ? double.parse(parsedAmount.toStringAsFixed(1))
               : double.parse(parsedAmount.toStringAsFixed(8)),
         },
       );
-      print('hhhhhhhhhhh');
-      print(response.data);
+      debugPrint('hhhhhhhhhhh');
+      debugPrint(response.data);
       return right(BuySellModel.fromJson(response.data));
     } on DioException catch (e) {
       return left(ServerFailure.fromDioError(e));

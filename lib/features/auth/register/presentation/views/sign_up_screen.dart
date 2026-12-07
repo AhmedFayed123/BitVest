@@ -1,17 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/components/widgets/custom_button.dart';
-import '../../../../../core/components/widgets/custom_social_button.dart';
 import '../../../../../core/components/widgets/custom_text_form_field.dart';
-import '../../../../../core/components/widgets/or_line_widget.dart';
 import '../../../../../core/constant/colors.dart';
 import '../../../../../core/constant/sizes.dart';
 import '../../../../../core/constant/strings.dart';
 import '../../../../../core/constant/styles.dart';
 import '../../../../../core/resources/images.dart';
-import '../../../../../generated/assets.dart';
 import '../../../login/presentation/views/login_screen.dart';
 import '../controller/sign_up_controller.dart';
 
@@ -27,7 +24,7 @@ class SignUpScreen extends StatelessWidget {
         iconTheme: const IconThemeData(color: kWhiteColor),
         title: Text(
           Strings.createAccount.tr,
-          style: TextStyle(color: kWhiteColor),
+          style: const TextStyle(color: kWhiteColor),
         ),
       ),
       body: SingleChildScrollView(

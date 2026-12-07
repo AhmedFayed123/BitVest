@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:bitvest/core/errors/server_failures.dart';
 import 'package:bitvest/features/future/data/models/available_coins/Available_coins.dart';
 import 'package:bitvest/features/future/data/models/future_wallet/Future_wallet.dart';
@@ -54,17 +55,15 @@ class FutureRepoImpl extends FutureRepo {
       final response = await DioHelper.postData(
         url: AppEndpoints.futuresTransfer,
         data: {
-          "user_id": await sl<StorageService>().getId(),
           "currency": currency,
           "amount": amount,
         },
         token: token,
       );
 
-      print(
-          "Sent Data: user_id=${await sl<StorageService>().getId()}, currency=$currency, amount=$amount");
-      print("Response Data: ${response.data}");
-      print("Status Code: ${response.statusCode}");
+      debugPrint("Sent Data: currency=$currency, amount=$amount");
+      debugPrint("Response Data: ${response.data}");
+      debugPrint("Status Code: ${response.statusCode}");
 
       return right(response.data);
     } on DioException catch (e) {
@@ -83,17 +82,15 @@ class FutureRepoImpl extends FutureRepo {
       final response = await DioHelper.postData(
         url: AppEndpoints.futuresTransferSpot,
         data: {
-          "user_id": await sl<StorageService>().getId(),
           "currency": currency,
           "amount": amount,
         },
         token: token,
       );
 
-      print(
-          "Sent Data: user_id=${await sl<StorageService>().getId()}, currency=$currency, amount=$amount");
-      print("Response Data: ${response.data}");
-      print("Status Code: ${response.statusCode}");
+      debugPrint("Sent Data: currency=$currency, amount=$amount");
+      debugPrint("Response Data: ${response.data}");
+      debugPrint("Status Code: ${response.statusCode}");
 
       return right(response.data);
     } on DioException catch (e) {
@@ -104,22 +101,24 @@ class FutureRepoImpl extends FutureRepo {
   }
 
   @override
-  Future<Either<Failure, FuturesPositionResponse>> fetchFuturePositions() async{
+  Future<Either<Failure, FuturesPositionResponse>>
+      fetchFuturePositions() async {
     try {
       final response = await DioHelper.getData(
-          url: AppEndpoints.futuresPositions,
-          token: await sl<StorageService>().getToken(),
-    );
-    return right(FuturesPositionResponse.fromJson(response.data));
+        url: AppEndpoints.futuresPositions,
+        token: await sl<StorageService>().getToken(),
+      );
+      return right(FuturesPositionResponse.fromJson(response.data));
     } on DioException catch (e) {
-    return left(ServerFailure.fromDioError(e));
+      return left(ServerFailure.fromDioError(e));
     } catch (e) {
-    return left(ServerFailure(e.toString()));
+      return left(ServerFailure(e.toString()));
     }
   }
 
   @override
-  Future<Either<Failure, Map<String, dynamic>>> closePosition(int positionId) async {
+  Future<Either<Failure, Map<String, dynamic>>> closePosition(
+      int positionId) async {
     try {
       final token = await sl<StorageService>().getToken();
 
@@ -129,8 +128,8 @@ class FutureRepoImpl extends FutureRepo {
         token: token,
       );
 
-      print("❌ Closing Position ID: $positionId");
-      print("📥 Response: ${response.data}");
+      debugPrint("❌ Closing Position ID: $positionId");
+      debugPrint("📥 Response: ${response.data}");
 
       return right(response.data);
     } on DioException catch (e) {
@@ -140,9 +139,9 @@ class FutureRepoImpl extends FutureRepo {
     }
   }
 
-
   @override
-  Future<Either<Failure, Map<String, dynamic>>> openPosition(PositionOpenRequest positionOpenRequest) async {
+  Future<Either<Failure, Map<String, dynamic>>> openPosition(
+      PositionOpenRequest positionOpenRequest) async {
     try {
       final token = await sl<StorageService>().getToken();
 
@@ -152,8 +151,8 @@ class FutureRepoImpl extends FutureRepo {
         token: token,
       );
 
-      print("🔓 Open Position Data Sent: ${positionOpenRequest.toJson()}");
-      print("📥 Response: ${response.data}");
+      debugPrint("🔓 Open Position Data Sent: ${positionOpenRequest.toJson()}");
+      debugPrint("📥 Response: ${response.data}");
 
       return right(response.data);
     } on DioException catch (e) {
@@ -162,8 +161,10 @@ class FutureRepoImpl extends FutureRepo {
       return left(ServerFailure(e.toString()));
     }
   }
+
   @override
-  Future<Either<Failure, Map<String, dynamic>>> updatePosition(int positionId) async {
+  Future<Either<Failure, Map<String, dynamic>>> updatePosition(
+      int positionId) async {
     try {
       final token = await sl<StorageService>().getToken();
 
@@ -173,8 +174,8 @@ class FutureRepoImpl extends FutureRepo {
         token: token,
       );
 
-      print("🔄 Updating PnL for Position ID: $positionId");
-      print("📥 Response: ${response.data}");
+      debugPrint("🔄 Updating PnL for Position ID: $positionId");
+      debugPrint("📥 Response: ${response.data}");
 
       return right(response.data);
     } on DioException catch (e) {
@@ -183,5 +184,4 @@ class FutureRepoImpl extends FutureRepo {
       return left(ServerFailure(e.toString()));
     }
   }
-
 }

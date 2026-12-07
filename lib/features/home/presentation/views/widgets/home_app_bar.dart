@@ -1,5 +1,5 @@
 import 'package:bitvest/features/home/presentation/views/widgets/search_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -22,7 +22,7 @@ class HomeAppBar extends StatelessWidget {
     final HomeController controller = Get.find<HomeController>();
 
     return Container(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         boxShadow: kButtonShadow,
       ),
       width: double.infinity,
@@ -62,14 +62,14 @@ class HomeAppBar extends StatelessWidget {
                 ),
               ],
             ),
-            Spacer(),
+            const Spacer(),
             IconButton(
               icon: const Icon(
                 AppIcons.search,
                 color: kWhiteColor,
               ),
               onPressed: () {
-                Get.to(SearchScreen());
+                Get.to(const SearchScreen());
               },
             ),
             Obx(() {
@@ -83,7 +83,7 @@ class HomeAppBar extends StatelessWidget {
                 offset: const Offset(8, -6),
                 smallSize: 8,
                 child: IconButton(
-                  icon: Icon(AppIcons.notifications_active, color: kWhiteColor),
+                  icon: const Icon(AppIcons.notifications_active, color: kWhiteColor),
                   onPressed: () => Get.to(() => const NotificationsScreen()),
                 ),
               );

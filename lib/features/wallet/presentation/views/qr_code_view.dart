@@ -1,6 +1,6 @@
 import 'package:bitvest/core/constant/colors.dart';
 import 'package:bitvest/core/constant/styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
@@ -17,7 +17,7 @@ class QrCodeView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        iconTheme: IconThemeData(color: kPrimaryTextColor),
+        iconTheme: const IconThemeData(color: kPrimaryTextColor),
           title: Text(
         'Scan QR Code',
         style: AppStyles.textStyle14semiBold,

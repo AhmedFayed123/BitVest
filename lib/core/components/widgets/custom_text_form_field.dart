@@ -1,5 +1,5 @@
 import 'package:bitvest/core/constant/strings.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../../constant/colors.dart';
@@ -47,7 +47,7 @@ class CustomTextFormField extends StatelessWidget {
           decoration: InputDecoration(
             filled: true,
             fillColor: Colors.grey.shade900,
-            hintText: Strings.enterYour.tr+' '+hintText,
+            hintText: '${Strings.enterYour.tr} $hintText',
             hintStyle: const TextStyle(color: kGreyColor),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(kBorderRadius),

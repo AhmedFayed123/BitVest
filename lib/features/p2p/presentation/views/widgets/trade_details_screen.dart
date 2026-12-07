@@ -1,12 +1,19 @@
 import 'package:bitvest/features/p2p/presentation/views/widgets/payment_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../../controller/p2p_controller.dart';
 
 class TradeDetailsScreen extends StatelessWidget {
-
-  const TradeDetailsScreen({super.key,required this.id, required this.price, required this.paymentMethod, required this.traderName, required this.limit, required this.currency, required this.paymentDetails});
+  const TradeDetailsScreen(
+      {super.key,
+      required this.id,
+      required this.price,
+      required this.paymentMethod,
+      required this.traderName,
+      required this.limit,
+      required this.currency,
+      required this.paymentDetails});
 
   final int id;
   final String price;
@@ -15,8 +22,6 @@ class TradeDetailsScreen extends StatelessWidget {
   final String limit;
   final String currency;
   final String paymentDetails;
-
-
 
   Widget _buildDetailRow(String label, String value) {
     return Padding(
@@ -53,9 +58,7 @@ class TradeDetailsScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Colors.black,
         title: Text(
-          controller.isBuying.value
-              ? "Buy ${currency}"
-              : "Sell ${currency}",
+          controller.isBuying.value ? "Buy $currency" : "Sell $currency",
           style: const TextStyle(color: Colors.white),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
@@ -87,7 +90,7 @@ class TradeDetailsScreen extends StatelessWidget {
           child: Icon(Icons.person, color: Colors.white),
         ),
         title: Text(
-          traderName ,
+          traderName,
           style: const TextStyle(color: Colors.white),
         ),
       ),
@@ -107,10 +110,9 @@ class TradeDetailsScreen extends StatelessWidget {
           ),
         ),
         const Divider(color: Colors.white54),
-        _buildDetailRow("Price", "${price} EGP"),
+        _buildDetailRow("Price", "$price EGP"),
         _buildDetailRow("Payment Method", paymentMethod),
-        _buildDetailRow("Limit",
-            "{0 - $limit} EGP"),
+        _buildDetailRow("Limit", "{0 - $limit} EGP"),
       ],
     );
   }
@@ -124,7 +126,7 @@ class TradeDetailsScreen extends StatelessWidget {
         filled: true,
         fillColor: Colors.grey[900],
         border: const OutlineInputBorder(),
-        enabledBorder: OutlineInputBorder(
+        enabledBorder: const OutlineInputBorder(
           borderSide: BorderSide(color: Colors.white24),
         ),
         focusedBorder: const OutlineInputBorder(
@@ -143,12 +145,12 @@ class TradeDetailsScreen extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 16),
           backgroundColor:
-          controller.isBuying.value ? Colors.green[700] : Colors.blue[700],
+              controller.isBuying.value ? Colors.green[700] : Colors.blue[700],
         ),
         onPressed: () => _proceedToPayment(controller),
         child: Text(
           controller.isBuying.value ? "Pay Now" : "Confirm Receipt",
-          style: const TextStyle(fontSize: 16,color: Colors.white),
+          style: const TextStyle(fontSize: 16, color: Colors.white),
         ),
       ),
     );
@@ -171,14 +173,9 @@ class TradeDetailsScreen extends StatelessWidget {
     bool accepted = await controller.acceptAd(amount: amount, adId: id);
 
     if (accepted) {
-      print('llllllllllllll');
-      print(paymentDetails);
-      Get.to(() => PaymentScreen(
-        adId: id,
-        paymentDetails: paymentDetails
-      ));
+      debugPrint('llllllllllllll');
+      debugPrint(paymentDetails);
+      Get.to(() => PaymentScreen(adId: id, paymentDetails: paymentDetails));
     }
   }
-
-
 }

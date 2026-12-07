@@ -1,5 +1,5 @@
 import 'package:bitvest/features/home/presentation/views/widgets/terms_conditions_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 import '../../../../../core/constant/colors.dart';
@@ -51,27 +51,27 @@ class DrawerBody extends StatelessWidget {
                   _buildDrawerTile(
                     icon: Icons.person,
                     label: "Edit Profile",
-                    onTap: () => Get.to(ProfileView()),
+                    onTap: () => Get.to(const ProfileView()),
                   ),
                   _buildDrawerTile(
                     icon: Icons.attach_money,
                     label: "Transaction History",
-                    onTap: () => Get.to(TransactionHistoryScreen()),
+                    onTap: () => Get.to(const TransactionHistoryScreen()),
                   ),
                   _buildDrawerTile(
                     icon: Icons.settings,
                     label: "Settings",
-                    onTap: () => Get.to(SettingsScreen()),
+                    onTap: () => Get.to(const SettingsScreen()),
                   ),
                   _buildDrawerTile(
                     icon: Icons.help_outline,
                     label: "Help",
-                    onTap: () => Get.to(HelpScreen()),
+                    onTap: () => Get.to(const HelpScreen()),
                   ),
                   _buildDrawerTile(
                     icon: Icons.privacy_tip,
                     label: "Privacy Policy",
-                    onTap: () => Get.to(PrivacyPolicyScreen()),
+                    onTap: () => Get.to(const PrivacyPolicyScreen()),
                   ),
                   _buildDrawerTile(
                     icon: Icons.rule,
@@ -91,7 +91,7 @@ class DrawerBody extends StatelessWidget {
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
                           ),
-                          title: Row(
+                          title: const Row(
                             children: [
                               Icon(Icons.warning_amber_rounded, color: Colors.redAccent),
                               SizedBox(width: 8),
@@ -101,14 +101,14 @@ class DrawerBody extends StatelessWidget {
                               ),
                             ],
                           ),
-                          content: Text(
+                          content: const Text(
                             "Are you sure you want to log out?",
                             style: TextStyle(color: Colors.white70),
                           ),
                           actions: [
                             TextButton(
                               onPressed: () => Get.back(result: false),
-                              child: Text("No", style: TextStyle(color: Colors.grey)),
+                              child: const Text("No", style: TextStyle(color: Colors.grey)),
                             ),
                             ElevatedButton(
                               onPressed: () => Get.back(result: true),
@@ -118,7 +118,7 @@ class DrawerBody extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                               ),
-                              child: Text("Yes", style: TextStyle(color: Colors.white)),
+                              child: const Text("Yes", style: TextStyle(color: Colors.white)),
                             ),
                           ],
                         ),
@@ -127,7 +127,7 @@ class DrawerBody extends StatelessWidget {
 
                       if (confirmLogout == true) {
                         await sl<StorageService>().logOut();
-                        Get.offAll(WelcomeScreen());
+                        Get.offAll(const WelcomeScreen());
                       }
                     },
                   ),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -45,7 +45,7 @@ class HighestLossList extends StatelessWidget {
           return Center(
             child: Text(
               "No Top Losers Coins Available".tr,
-              style: TextStyle(color: Colors.white),
+              style: const TextStyle(color: Colors.white),
             ),
           );
         }
@@ -57,14 +57,14 @@ class HighestLossList extends StatelessWidget {
             final coin = highestVolumeCoins[index];
 
             return CustomCryptoListItem(
-              name: coin.name ?? "Unknown",
-              symbol: coin.symbol.toUpperCase() ?? "N/A",
-              price: "\$${coin.price.toStringAsFixed(2) ?? "0.00"}",
-              change: "${coin.changeRateUsdt.toStringAsFixed(2) ?? "0.00"} USDT",
-              percent: "${coin.changeRatePercentage.toStringAsFixed(2) ?? "0.00"}%",
-              isNegative: (coin.changeRatePercentage ?? 0) < 0,
-              chartData: generateDummyChartData(coin.changeRatePercentage ?? 0),
-              img: coin.icon ?? '',
+              name: coin.name,
+              symbol: coin.symbol.toUpperCase(),
+              price: "\$${coin.price.toStringAsFixed(2)}",
+              change: "${coin.changeRateUsdt.toStringAsFixed(2)} USDT",
+              percent: "${coin.changeRatePercentage.toStringAsFixed(2)}%",
+              isNegative: coin.changeRatePercentage < 0,
+              chartData: generateDummyChartData(coin.changeRatePercentage),
+              img: coin.icon,
               onTap: () => Get.to(() => CoinDetailsView(coinId: coin.id)), id: coin.id,
             );
           },

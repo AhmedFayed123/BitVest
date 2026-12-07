@@ -32,6 +32,7 @@ class User extends Authenticatable implements HasMedia
         'otp',
         'email_verified_at',
         'otp_expires_at',
+        'password_change_verified_at',
     ];
 
     // A user can have many wallets
@@ -77,7 +78,9 @@ class User extends Authenticatable implements HasMedia
     protected $hidden = [
         'password',
         'remember_token',
-        'otp'
+        'otp',
+        'otp_expires_at',
+        'password_change_verified_at',
     ];
 
     /**
@@ -89,8 +92,16 @@ class User extends Authenticatable implements HasMedia
     {
         return [
             'email_verified_at' => 'datetime',
+            'otp_expires_at' => 'datetime',
+            'password_change_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function hasRecentPasswordChangeVerification(): bool
+    {
+        return $this->password_change_verified_at !== null
+            && $this->password_change_verified_at->isAfter(now()->subMinutes(10));
     }
 
     public function registerMediaCollections(): void

@@ -1,10 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 
 import '../../constant/colors.dart';
 import '../../constant/sizes.dart';
 import '../../settings/theme.dart';
-import 'circle_loading.dart';
 
 class CustomButton extends StatelessWidget {
   final String text;

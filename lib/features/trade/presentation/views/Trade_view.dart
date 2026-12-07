@@ -1,6 +1,6 @@
 import 'package:bitvest/features/trade/presentation/views/widgets/buy_screen.dart';
 import 'package:bitvest/features/trade/presentation/views/widgets/sell_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
@@ -8,10 +8,8 @@ import 'package:syncfusion_flutter_charts/charts.dart';
 import '../../../../core/components/widgets/circle_loading.dart';
 import '../../../../core/constant/clases.dart';
 
-import '../controller/chart_controller.dart';
 import '../controller/coin_details_controller.dart';
 import '../controller/trade_controller.dart';
-
 
 class TradeView extends StatelessWidget {
   const TradeView({super.key, required this.coinId});
@@ -22,7 +20,6 @@ class TradeView extends StatelessWidget {
     final CoinDetailsController controller = Get.put(CoinDetailsController());
     controller.changeCoin(coinId);
 
-    final ChartController chartController = Get.put(ChartController());
     final TradeController tradeController = Get.put(TradeController());
 
     return Obx(() {
@@ -39,7 +36,7 @@ class TradeView extends StatelessWidget {
             backgroundColor: Colors.black,
             strokeWidth: 2,
             onRefresh: controller.refreshData,
-            child: Center(
+            child: const Center(
               child: Text("No Data Available",
                   style: TextStyle(color: Colors.white)),
             ),
@@ -47,23 +44,23 @@ class TradeView extends StatelessWidget {
         );
       }
 
-      final List<ChartSampleData> chartData =
-      (controller.selectedChartData?.isNotEmpty ?? false)
+      final List<ChartSampleData> chartData = (controller
+                  .selectedChartData?.isNotEmpty ??
+              false)
           ? controller.selectedChartData!.map<ChartSampleData>((e) {
-        if (e.length >= 2) {
-          double price = (e[1] as num).toDouble();
-          return ChartSampleData(
-            x: DateTime.fromMillisecondsSinceEpoch(e[0]),
-            open: price,
-            high: price,
-            low: price,
-            close: price,
-          );
-        } else {
-          throw Exception(
-              "Invalid data format in selectedChartData: $e");
-        }
-      }).toList()
+              if (e.length >= 2) {
+                double price = (e[1] as num).toDouble();
+                return ChartSampleData(
+                  x: DateTime.fromMillisecondsSinceEpoch(e[0]),
+                  open: price,
+                  high: price,
+                  low: price,
+                  close: price,
+                );
+              } else {
+                throw Exception("Invalid data format in selectedChartData: $e");
+              }
+            }).toList()
           : [];
 
       return Scaffold(
@@ -86,10 +83,10 @@ class TradeView extends StatelessWidget {
                         CircleAvatar(
                           radius: 16.r,
                           backgroundColor: Colors.white10,
-                          child: Icon(Icons.currency_bitcoin, color: Colors.amber, size: 20.sp),
+                          child: Icon(Icons.currency_bitcoin,
+                              color: Colors.amber, size: 20.sp),
                         ),
                         SizedBox(width: 8.w),
-
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -125,12 +122,12 @@ class TradeView extends StatelessWidget {
                                 ),
                                 SizedBox(width: 8.w),
                                 Container(
-                                  padding:
-                                  EdgeInsets.symmetric(horizontal: 2.w, vertical: 4.h),
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 2.w, vertical: 4.h),
                                   decoration: BoxDecoration(
                                     color: (coin.priceChange24h ?? 0) < 0
-                                        ? Colors.red.withOpacity(0.2)
-                                        : Colors.green.withOpacity(0.2),
+                                        ? Colors.red.withValues(alpha: 0.2)
+                                        : Colors.green.withValues(alpha: 0.2),
                                     borderRadius: BorderRadius.circular(8.r),
                                   ),
                                   child: Text(
@@ -150,22 +147,21 @@ class TradeView extends StatelessWidget {
                         ),
                       ],
                     ),
-
                     Obx(() => Row(
-                      children: [
-                        IconButton(
-                          icon: Icon(
-                            tradeController.isFavourite(coin.name ?? '')
-                                ? Icons.star
-                                : Icons.star_border,
-                            color: Colors.amberAccent,
-                            size: 24.sp,
-                          ),
-                          onPressed: () =>
-                              tradeController.toggleFavourite(coin.id ?? ''),
-                        ),
-                      ],
-                    )),
+                          children: [
+                            IconButton(
+                              icon: Icon(
+                                tradeController.isFavourite(coin.name ?? '')
+                                    ? Icons.star
+                                    : Icons.star_border,
+                                color: Colors.amberAccent,
+                                size: 24.sp,
+                              ),
+                              onPressed: () => tradeController
+                                  .toggleFavourite(coin.id ?? ''),
+                            ),
+                          ],
+                        )),
                   ],
                 ),
                 SizedBox(height: 24.h),
@@ -176,7 +172,7 @@ class TradeView extends StatelessWidget {
                         color: Colors.white)),
                 SizedBox(height: 12.h),
                 Container(
-                  padding: EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.grey.shade900,
                     borderRadius: BorderRadius.circular(16),
@@ -189,14 +185,14 @@ class TradeView extends StatelessWidget {
                         child: SfCartesianChart(
                           plotAreaBorderWidth: 0,
                           zoomPanBehavior:
-                          ZoomPanBehavior(enablePinching: true),
+                              ZoomPanBehavior(enablePinching: true),
                           tooltipBehavior: TooltipBehavior(enable: true),
-                          primaryXAxis: DateTimeAxis(
+                          primaryXAxis: const DateTimeAxis(
                             labelStyle: TextStyle(color: Colors.white70),
                             axisLine: AxisLine(color: Colors.grey),
                             majorGridLines: MajorGridLines(width: 0),
                           ),
-                          primaryYAxis: NumericAxis(isVisible: false),
+                          primaryYAxis: const NumericAxis(isVisible: false),
                           series: [
                             SplineSeries<ChartSampleData, DateTime>(
                               dataSource: chartData,
@@ -204,31 +200,31 @@ class TradeView extends StatelessWidget {
                               yValueMapper: (e, _) => e.close,
                               color: Colors.amberAccent,
                               width: 2.5,
-                              markerSettings: MarkerSettings(isVisible: false),
+                              markerSettings: const MarkerSettings(isVisible: false),
                             ),
                           ],
                         ),
                       ),
                       SizedBox(height: 12.h),
                       Obx(() => Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: ['7D', '30D', '90D'].map((period) {
-                          final isSelected =
-                              controller.selectedPeriod.value == period;
-                          return ChoiceChip(
-                            label: Text(period),
-                            selected: isSelected,
-                            onSelected: (_) =>
-                                controller.changePeriod(period),
-                            selectedColor: Colors.amber,
-                            labelStyle: TextStyle(
-                              color:
-                              isSelected ? Colors.black : Colors.white,
-                            ),
-                            backgroundColor: Colors.grey.shade800,
-                          );
-                        }).toList(),
-                      )),
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: ['7D', '30D', '90D'].map((period) {
+                              final isSelected =
+                                  controller.selectedPeriod.value == period;
+                              return ChoiceChip(
+                                label: Text(period),
+                                selected: isSelected,
+                                onSelected: (_) =>
+                                    controller.changePeriod(period),
+                                selectedColor: Colors.amber,
+                                labelStyle: TextStyle(
+                                  color:
+                                      isSelected ? Colors.black : Colors.white,
+                                ),
+                                backgroundColor: Colors.grey.shade800,
+                              );
+                            }).toList(),
+                          )),
                     ],
                   ),
                 ),
@@ -240,7 +236,7 @@ class TradeView extends StatelessWidget {
                         color: Colors.white)),
                 SizedBox(height: 12.h),
                 Container(
-                  padding: EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     color: Colors.grey.shade900,
                     borderRadius: BorderRadius.circular(16),
@@ -326,18 +322,18 @@ class TradeView extends StatelessWidget {
     return info.entries
         .map(
           (e) => Padding(
-        padding: EdgeInsets.symmetric(vertical: 6.h),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(e.key,
-                style: TextStyle(color: Colors.white70, fontSize: 14.sp)),
-            Text(e.value,
-                style: TextStyle(color: Colors.white, fontSize: 14.sp)),
-          ],
-        ),
-      ),
-    )
+            padding: EdgeInsets.symmetric(vertical: 6.h),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(e.key,
+                    style: TextStyle(color: Colors.white70, fontSize: 14.sp)),
+                Text(e.value,
+                    style: TextStyle(color: Colors.white, fontSize: 14.sp)),
+              ],
+            ),
+          ),
+        )
         .toList();
   }
 }

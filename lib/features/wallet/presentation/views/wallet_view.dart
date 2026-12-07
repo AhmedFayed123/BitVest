@@ -1,6 +1,6 @@
 import 'package:bitvest/features/wallet/presentation/views/widgets/transaction_history_screen.dart';
 import 'package:bitvest/features/wallet/presentation/views/widgets/wallet_view_body.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../controllers/wallet_controller.dart';
@@ -15,7 +15,7 @@ class WalletView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Wallet',),
+        title: const Text('Wallet',),
         actions: [
           IconButton(
             icon: const Icon(Icons.history),
@@ -26,7 +26,7 @@ class WalletView extends StatelessWidget {
           )
         ],
       ),
-      body: WalletViewBody(),
+      body: const WalletViewBody(),
     );
   }
 }

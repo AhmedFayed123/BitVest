@@ -32,6 +32,8 @@ class P2P extends Model implements HasMedia
     protected $casts = [
         'amount' => 'decimal:8',
         'fiat_amount' => 'decimal:2',
+        'taken_amount' => 'decimal:8',
+        'started_at' => 'datetime',
     ];
 
     /**

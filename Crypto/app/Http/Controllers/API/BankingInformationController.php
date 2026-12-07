@@ -45,6 +45,10 @@ class BankingInformationController extends Controller
 
     public function show($userId)
     {
+        if ((int) $userId !== (int) Auth::id()) {
+            return response()->json(['message' => 'Unauthorized'], 403);
+        }
+
         try {
             $bankInformations = Bank_information::where('user_id', $userId)->get();
 

@@ -1,6 +1,6 @@
 import 'package:bitvest/core/constant/icons.dart';
 import 'package:bitvest/features/p2p/presentation/views/p2p_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -30,10 +30,10 @@ class WalletViewBody extends StatelessWidget {
       backgroundColor: kBlackColor,
       strokeWidth: 3,
       child: SingleChildScrollView(
-        physics: AlwaysScrollableScrollPhysics(),
+        physics: const AlwaysScrollableScrollPhysics(),
         child: Column(
           children: [
-            BalanceSection(),
+            const BalanceSection(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [
@@ -88,7 +88,7 @@ class WalletViewBody extends StatelessWidget {
                                     fontSize: 16, color: Colors.white)),
                             onPressed: () {
                               Get.back();
-                              Get.to(() => DepositView());
+                              Get.to(() => const DepositView());
                             },
                           ),
                           const SizedBox(height: 15),
@@ -107,7 +107,7 @@ class WalletViewBody extends StatelessWidget {
                                     fontSize: 16, color: Colors.white)),
                             onPressed: () {
                               Get.back();
-                              Get.to(() => P2pView());
+                              Get.to(() => const P2pView());
                             },
                           ),
                           const SizedBox(height: 10),
@@ -147,7 +147,7 @@ class WalletViewBody extends StatelessWidget {
                                     fontSize: 16, color: Colors.white)),
                             onPressed: () {
                               Get.back();
-                              Get.to(() => P2pView());
+                              Get.to(() => const P2pView());
                             },
                           ),
                           const SizedBox(height: 10),
@@ -174,7 +174,7 @@ class WalletViewBody extends StatelessWidget {
             ),
             SizedBox(
               height: MediaQuery.of(context).size.height * 0.43,
-              child: MyAssetsList(),
+              child: const MyAssetsList(),
             ),
           ],
         ),
@@ -183,11 +183,12 @@ class WalletViewBody extends StatelessWidget {
   }
 }
 
-void showTransferDialog(BuildContext context, FutureController controller) {
+Future<void> showTransferDialog(
+    BuildContext context, FutureController controller) async {
   FuturesAvailableCoins? selectedCoin;
   final amountController = TextEditingController();
 
-  showModalBottomSheet(
+  await showModalBottomSheet(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.grey[900],
@@ -222,9 +223,9 @@ void showTransferDialog(BuildContext context, FutureController controller) {
               // Select Coin
               // داخل StatefulBuilder في showTransferDialog
 
-              Text(
+              const Text(
                 "Select Coin",
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -243,86 +244,90 @@ void showTransferDialog(BuildContext context, FutureController controller) {
                     isExpanded: true,
                     iconEnabledColor: Colors.white,
                     dropdownColor: Colors.grey[850], // درجة رمادي وسط
-                    hint: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                    hint: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 12),
                       child: Text(
                         'Choose a coin',
                         style: TextStyle(color: Colors.white60, fontSize: 14),
                       ),
                     ),
-                    items: controller.availableCoins.value.futuresAvailableCoins!
+                    items: controller
+                        .availableCoins.value.futuresAvailableCoins!
                         .map((coin) => DropdownMenuItem<FuturesAvailableCoins>(
-                      value: coin,
-                      child: Row(
-                        children: [
-                          CircleAvatar(
-                            backgroundImage: NetworkImage(coin.icon ?? ''),
-                            radius: 14,
-                            backgroundColor: Colors.white10,
-                          ),
-                          const SizedBox(width: 10),
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                coin.name ?? "",
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 15,
-                                ),
+                              value: coin,
+                              child: Row(
+                                children: [
+                                  CircleAvatar(
+                                    backgroundImage:
+                                        NetworkImage(coin.icon ?? ''),
+                                    radius: 14,
+                                    backgroundColor: Colors.white10,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        coin.name ?? "",
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 15,
+                                        ),
+                                      ),
+                                      Text(
+                                        coin.symbol ?? "",
+                                        style: const TextStyle(
+                                          color: Colors.blueAccent,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ],
                               ),
-                              Text(
-                                coin.symbol ?? "",
-                                style: const TextStyle(
-                                  color: Colors.blueAccent,
-                                  fontSize: 12,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ))
+                            ))
                         .toList(),
                     onChanged: (val) {
                       setState(() => selectedCoin = val);
                     },
                     selectedItemBuilder: (context) {
-                      return controller.availableCoins.value.futuresAvailableCoins!
+                      return controller
+                          .availableCoins.value.futuresAvailableCoins!
                           .map((coin) => Row(
-                        children: [
-                          const SizedBox(width: 10),
-                          CircleAvatar(
-                            backgroundImage: NetworkImage(coin.icon ?? ''),
-                            radius: 12,
-                            backgroundColor: Colors.white10,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            "${coin.name} (${coin.symbol})",
-                            style: const TextStyle(color: Colors.white),
-                          )
-                        ],
-                      ))
+                                children: [
+                                  const SizedBox(width: 10),
+                                  CircleAvatar(
+                                    backgroundImage:
+                                        NetworkImage(coin.icon ?? ''),
+                                    radius: 12,
+                                    backgroundColor: Colors.white10,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Text(
+                                    "${coin.name} (${coin.symbol})",
+                                    style: const TextStyle(color: Colors.white),
+                                  )
+                                ],
+                              ))
                           .toList();
                     },
                   ),
                 ),
               ),
 
-
               const SizedBox(height: 16),
 
               // Amount
-              Text(
+              const Text(
                 "Amount",
                 style: TextStyle(color: Colors.white70, fontSize: 14),
               ),
               const SizedBox(height: 6),
               TextField(
                 controller: amountController,
-                keyboardType: TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 style: const TextStyle(color: Colors.white),
                 decoration: _darkInputDecoration(hintText: "e.g. 0.1"),
               ),
@@ -379,7 +384,8 @@ void showTransferDialog(BuildContext context, FutureController controller) {
                         amount: parsedAmount,
                       );
 
-                      final message = result["message"]?.toString().toLowerCase() ?? '';
+                      final message =
+                          result["message"]?.toString().toLowerCase() ?? '';
 
                       if (message.contains("success")) {
                         Get.snackbar(
@@ -396,7 +402,6 @@ void showTransferDialog(BuildContext context, FutureController controller) {
                           colorText: Colors.white,
                         );
                       }
-
                     },
                     child: const Text("Transfer",
                         style: TextStyle(color: Colors.white)),
@@ -409,6 +414,7 @@ void showTransferDialog(BuildContext context, FutureController controller) {
       ),
     ),
   );
+  amountController.dispose();
 }
 
 InputDecoration _darkInputDecoration({String? hintText}) {

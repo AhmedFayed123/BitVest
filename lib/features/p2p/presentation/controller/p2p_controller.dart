@@ -1,7 +1,7 @@
 
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../../core/errors/server_failures.dart';
 import '../../data/models/accept_ad_model/Accept_ad_model.dart';
@@ -115,7 +115,7 @@ class P2pController extends GetxController {
   }
 
   void startTrade() {
-    Get.to(() => TradeConfirmationScreen());
+    Get.to(() => const TradeConfirmationScreen());
   }
 
   void submitPayment() {
@@ -250,7 +250,7 @@ class P2pController extends GetxController {
       },
           (response) {
         Get.snackbar("Success", "Payment submitted successfully!");
-        Get.to(() => TradeConfirmationScreen());
+        Get.to(() => const TradeConfirmationScreen());
       },
     );
   }

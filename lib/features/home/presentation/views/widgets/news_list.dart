@@ -1,6 +1,6 @@
 import 'package:bitvest/core/constant/colors.dart';
 import 'package:bitvest/core/constant/styles.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../controllers/home_controller/home_controller.dart';
 import 'news_card.dart';

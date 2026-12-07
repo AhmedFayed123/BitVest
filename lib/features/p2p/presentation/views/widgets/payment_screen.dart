@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:bitvest/features/p2p/presentation/views/widgets/trade_confirmation_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -38,7 +38,7 @@ class PaymentScreen extends StatelessWidget {
     }
 
     controller.completeAd(adId: adId);
-    Get.to(() => TradeConfirmationScreen());
+    Get.to(() => const TradeConfirmationScreen());
   }
 
   @override
@@ -76,8 +76,8 @@ class PaymentScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: const [
+            const Row(
+              children: [
                 Icon(Icons.payment, color: kPositiveTrendColor, size: 28),
                 SizedBox(width: 8),
                 Text(

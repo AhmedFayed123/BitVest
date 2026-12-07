@@ -1,5 +1,5 @@
 import 'package:bitvest/features/auth/register/presentation/views/terms_checkbox.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 
@@ -25,7 +25,7 @@ class SetPasswordScreen extends StatelessWidget {
         backgroundColor: kBackgroundColor,
         automaticallyImplyLeading: false,
         // iconTheme: const IconThemeData(color: kWhiteColor),
-        title: Text(Strings.setPassword.tr, style: TextStyle(color: kWhiteColor)),
+        title: Text(Strings.setPassword.tr, style: const TextStyle(color: kWhiteColor)),
       ),
       body: SingleChildScrollView(
         child: Padding(

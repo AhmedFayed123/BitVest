@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Define the missing color
 const kSuccessTextColor = Color(0xFF4CAF50);  // Green color for success

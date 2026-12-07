@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class WalletAssetItem extends StatelessWidget {
@@ -35,7 +35,8 @@ class WalletAssetItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: const Color(0xFF121212),
           borderRadius: BorderRadius.circular(14.r),
-          border: Border.all(color: Colors.white.withOpacity(0.05), width: 0.5),
+          border: Border.all(
+              color: Colors.white.withValues(alpha: 0.05), width: 0.5),
         ),
         child: Row(
           children: [
@@ -63,12 +64,14 @@ class WalletAssetItem extends StatelessWidget {
                     children: [
                       Text(
                         "\$${price.toStringAsFixed(2)}",
-                        style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+                        style:
+                            TextStyle(color: Colors.white70, fontSize: 12.sp),
                       ),
                       SizedBox(width: 10.w),
                       Text(
                         "Bal: $balance",
-                        style: TextStyle(color: Colors.white70, fontSize: 12.sp),
+                        style:
+                            TextStyle(color: Colors.white70, fontSize: 12.sp),
                       ),
                     ],
                   ),
@@ -86,7 +89,7 @@ class WalletAssetItem extends StatelessWidget {
             ),
             Icon(
               Icons.chevron_right_rounded,
-              color: Colors.white.withOpacity(0.4),
+              color: Colors.white.withValues(alpha: 0.4),
               size: 22.sp,
             ),
           ],

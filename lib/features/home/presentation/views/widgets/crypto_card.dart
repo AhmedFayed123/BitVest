@@ -1,8 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 import '../../../../../core/constant/clases.dart';
-
 
 class CryptoCard extends StatelessWidget {
   const CryptoCard({
@@ -32,14 +31,14 @@ class CryptoCard extends StatelessWidget {
         margin: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
         padding: EdgeInsets.all(10.w),
         decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.05),
+          color: Colors.white.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(18.r),
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.15),
+              color: Colors.black.withValues(alpha: 0.15),
               blurRadius: 6,
-              offset: Offset(0, 3),
+              offset: const Offset(0, 3),
             ),
           ],
         ),
@@ -56,7 +55,8 @@ class CryptoCard extends StatelessWidget {
                     width: 28.w,
                     height: 28.h,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Icon(Icons.error, color: Colors.red, size: 20.sp),
+                    errorBuilder: (_, __, ___) =>
+                        Icon(Icons.error, color: Colors.red, size: 20.sp),
                   ),
                 ),
                 SizedBox(width: 8.w),
@@ -91,14 +91,14 @@ class CryptoCard extends StatelessWidget {
               child: SfCartesianChart(
                 plotAreaBorderWidth: 0,
                 margin: EdgeInsets.zero,
-                primaryXAxis: CategoryAxis(isVisible: false),
-                primaryYAxis: NumericAxis(isVisible: false),
+                primaryXAxis: const CategoryAxis(isVisible: false),
+                primaryYAxis: const NumericAxis(isVisible: false),
                 series: <LineSeries<CustomChartData, String>>[
                   LineSeries<CustomChartData, String>(
                     dataSource: chartData,
                     xValueMapper: (CustomChartData data, _) => data.x,
                     yValueMapper: (CustomChartData data, _) =>
-                    isNegative ? -data.y : data.y,
+                        isNegative ? -data.y : data.y,
                     color: isNegative ? Colors.redAccent : Colors.greenAccent,
                     width: 2.2.w,
                   ),

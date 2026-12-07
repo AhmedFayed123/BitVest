@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_otp_text_field/flutter_otp_text_field.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -11,21 +11,21 @@ import '../../../../../core/services/service_locator.dart';
 import '../../../register/data/repos/signup_repo/signup_repo.dart';
 import '../controllers/Otp_controller.dart';
 
-
 class OtpScreen extends StatelessWidget {
   const OtpScreen({super.key, required this.email});
   final String email;
 
   @override
   Widget build(BuildContext context) {
-    final OtpController controller = Get.put(OtpController(signupRepo: sl<SignupRepo>(), email: email));
+    final OtpController controller =
+        Get.put(OtpController(signupRepo: sl<SignupRepo>(), email: email));
 
     return Scaffold(
       appBar: AppBar(
         iconTheme: const IconThemeData(color: kWhiteColor),
         title: Text(
           Strings.otpVerification.tr,
-          style: TextStyle(color: kWhiteColor),
+          style: const TextStyle(color: kWhiteColor),
         ),
       ),
       body: SingleChildScrollView(
@@ -36,7 +36,7 @@ class OtpScreen extends StatelessWidget {
             children: [
               Text(
                 Strings.enterOtpCode.tr,
-                style: TextStyle(color: kWhiteColor, fontSize: 16),
+                style: const TextStyle(color: kWhiteColor, fontSize: 16),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: Sizes.spaceLarge),
@@ -52,20 +52,18 @@ class OtpScreen extends StatelessWidget {
                 },
                 onSubmit: (String verificationCode) {
                   controller.updateOtp(verificationCode);
-                  print('✅ OTP Submitted: $verificationCode');
+                  debugPrint('✅ OTP Submitted: $verificationCode');
                   controller.verifyOtp();
                 },
               ),
-
-
               SizedBox(height: Sizes.spaceLarge),
               Obx(() => CustomButton(
-                text: Strings.verify.tr,
-                onPressed: controller.isLoading.value
-                    ? (){}
-                    : controller.verifyOtp,
-                isLoading: controller.isLoading.value,
-              )),
+                    text: Strings.verify.tr,
+                    onPressed: controller.isLoading.value
+                        ? () {}
+                        : controller.verifyOtp,
+                    isLoading: controller.isLoading.value,
+                  )),
             ],
           ),
         ),

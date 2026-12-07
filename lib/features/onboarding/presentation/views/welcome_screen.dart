@@ -1,9 +1,7 @@
 import 'package:bitvest/features/onboarding/presentation/views/widgets/welcome_button.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
-import '../../../../Locale/Locale_Controller.dart';
 import '../../../../core/components/functons/show_language_selection_sheet.dart';
 import '../../../../core/constant/colors.dart';
 import '../../../../core/constant/icons.dart';

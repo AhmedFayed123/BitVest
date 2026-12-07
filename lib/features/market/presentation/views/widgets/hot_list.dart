@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -50,7 +50,7 @@ class HotList extends StatelessWidget {
             onRefresh: homeController.refreshData,
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
-              child: Container(
+              child: SizedBox(
                 height: 500.h,
                 child: const Center(
                   child: Text(
@@ -75,14 +75,14 @@ class HotList extends StatelessWidget {
               final coin = highestVolumeCoins[index];
           
               return CustomCryptoListItem(
-                name: coin.name ?? "Unknown",
-                symbol: coin.symbol.toUpperCase() ?? "N/A",
-                price: "\$${coin.price.toStringAsFixed(2) ?? "0.00"}",
-                change: "${coin.changeRateUsdt.toStringAsFixed(2) ?? "0.00"} USDT",
-                percent: "${coin.changeRatePercentage.toStringAsFixed(2) ?? "0.00"}%",
-                isNegative: (coin.changeRatePercentage ?? 0) < 0,
-                chartData: generateDummyChartData(coin.changeRatePercentage ?? 0),
-                img: coin.icon ?? '',
+                name: coin.name,
+                symbol: coin.symbol.toUpperCase(),
+                price: "\$${coin.price.toStringAsFixed(2)}",
+                change: "${coin.changeRateUsdt.toStringAsFixed(2)} USDT",
+                percent: "${coin.changeRatePercentage.toStringAsFixed(2)}%",
+                isNegative: coin.changeRatePercentage < 0,
+                chartData: generateDummyChartData(coin.changeRatePercentage),
+                img: coin.icon,
                 onTap: () => Get.to(() => CoinDetailsView(coinId: coin.id)), id: coin.id,
               );
             },

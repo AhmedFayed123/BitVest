@@ -1,17 +1,29 @@
 import 'package:bitvest/core/constant/colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../../core/components/widgets/custom_button.dart';
 import '../../../../generated/assets.dart';
 import '../controller/profile_controller.dart';
 
-class ProfileView extends StatelessWidget {
+class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
+
+  @override
+  State<ProfileView> createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends State<ProfileView> {
+  final TextEditingController nameController = TextEditingController();
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(ProfileController());
-    final nameController = TextEditingController();
 
     return Scaffold(
       backgroundColor: Colors.black,
@@ -19,12 +31,14 @@ class ProfileView extends StatelessWidget {
         backgroundColor: Colors.black,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
-        title: const Text("Edit Profile", style: TextStyle(color: Colors.white)),
+        title:
+            const Text("Edit Profile", style: TextStyle(color: Colors.white)),
         centerTitle: true,
       ),
       body: Obx(() {
         if (controller.isLoading.value) {
-          return const Center(child: CircularProgressIndicator(color: Colors.white));
+          return const Center(
+              child: CircularProgressIndicator(color: Colors.white));
         }
 
         if (controller.errorMessage.value != null) {
@@ -39,7 +53,8 @@ class ProfileView extends StatelessWidget {
         final profile = controller.profile.value;
         if (profile == null) {
           return const Center(
-            child: Text("No profile data", style: TextStyle(color: Colors.grey)),
+            child:
+                Text("No profile data", style: TextStyle(color: Colors.grey)),
           );
         }
 
@@ -59,18 +74,20 @@ class ProfileView extends StatelessWidget {
                     backgroundImage: controller.selectedImage.value != null
                         ? FileImage(controller.selectedImage.value!)
                         : (profile.profilePicture?.url != null
-                        ? NetworkImage(profile.profilePicture!.url!)
-                        : const AssetImage(Assets.imagesProfile)) as ImageProvider,
+                                ? NetworkImage(profile.profilePicture!.url!)
+                                : const AssetImage(Assets.imagesProfile))
+                            as ImageProvider,
                   ),
                   GestureDetector(
                     onTap: controller.pickImage,
                     child: Container(
                       padding: const EdgeInsets.all(6),
-                      decoration: BoxDecoration(
+                      decoration: const BoxDecoration(
                         shape: BoxShape.circle,
                         color: kPrimaryColor,
                       ),
-                      child: const Icon(Icons.camera_alt, color: Colors.white, size: 20),
+                      child: const Icon(Icons.camera_alt,
+                          color: Colors.white, size: 20),
                     ),
                   ),
                 ],
@@ -86,9 +103,10 @@ class ProfileView extends StatelessWidget {
                   labelStyle: const TextStyle(color: Colors.white70),
                   filled: true,
                   fillColor: Colors.grey.shade900,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(10)),
                   focusedBorder: OutlineInputBorder(
-                    borderSide: BorderSide(color: kPrimaryColor),
+                    borderSide: const BorderSide(color: kPrimaryColor),
                     borderRadius: BorderRadius.circular(10),
                   ),
                 ),
@@ -98,7 +116,8 @@ class ProfileView extends StatelessWidget {
               // Email (read-only)
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                padding:
+                    const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
                 decoration: BoxDecoration(
                   color: Colors.grey.shade900,
                   borderRadius: BorderRadius.circular(10),
@@ -112,7 +131,9 @@ class ProfileView extends StatelessWidget {
 
               // Save button
               CustomButton(
-                text: controller.isUpdating.value ? "Updating..." : "Save Changes",
+                text: controller.isUpdating.value
+                    ? "Updating..."
+                    : "Save Changes",
                 isLoading: controller.isUpdating.value,
                 onPressed: () {
                   controller.updateProfile(nameController.text);

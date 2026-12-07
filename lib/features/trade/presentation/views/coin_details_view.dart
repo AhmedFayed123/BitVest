@@ -1,5 +1,5 @@
 import 'package:bitvest/features/trade/presentation/views/widgets/coin_details_view_body.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class CoinDetailsView extends StatelessWidget {
   final String coinId;

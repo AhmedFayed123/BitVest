@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../../../core/services/service_locator.dart';
 import '../../../login/presentation/views/login_screen.dart';
@@ -84,7 +84,7 @@ class SignUpController extends GetxController {
       },
           (response) {
         if (response['message'] != null && response['message'] == "Email verified. Set your password now.") {
-          Get.to(() => SetPasswordScreen());
+          Get.to(() => const SetPasswordScreen());
         } else {
           Get.snackbar(
             'Error',
@@ -135,7 +135,7 @@ class SignUpController extends GetxController {
             backgroundColor: Colors.green,
             colorText: Colors.white,
           );
-          Get.offAll(() => LoginScreen());
+          Get.offAll(() => const LoginScreen());
         } else {
           Get.snackbar(
             'Error',

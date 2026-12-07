@@ -1,0 +1,38 @@
+name: bitvest-tests
+
+services:
+  test-db:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: bitvest_test
+      MYSQL_USER: bitvest_test
+      MYSQL_PASSWORD: test_only_password
+      MYSQL_ROOT_PASSWORD: test_only_root_password
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+
+  api-tests:
+    build:
+      context: ./Crypto
+      dockerfile: Dockerfile.test
+    environment:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: mysql
+      DB_HOST: test-db
+      DB_PORT: 3306
+      DB_DATABASE: bitvest_test
+      DB_USERNAME: bitvest_test
+      DB_PASSWORD: test_only_password
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: array
+    depends_on:
+      test-db:
+        condition: service_healthy

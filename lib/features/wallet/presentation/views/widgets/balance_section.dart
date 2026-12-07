@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
@@ -40,11 +40,11 @@ class BalanceSection extends StatelessWidget {
               begin: Alignment.bottomLeft,
               end: Alignment.topRight,
               colors: [
-                Colors.white.withOpacity(0.05),
-                Colors.white.withOpacity(0.02),
+                Colors.white.withValues(alpha: 0.05),
+                Colors.white.withValues(alpha: 0.02),
               ],
             ),
-            border: Border.all(color: Colors.white.withOpacity(0.05)),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.05)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -75,16 +75,17 @@ class BalanceSection extends StatelessWidget {
                   ),
                 ],
               ),
-              Divider(height: 24.h, color: Colors.white.withOpacity(0.05)),
+              Divider(
+                  height: 24.h, color: Colors.white.withValues(alpha: 0.05)),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   _buildInfoItem(
                     label: "Today's PNL",
                     value:
-                    '${isProfit ? '+' : '-'}\$${pnlAmount.abs().toStringAsFixed(2)}',
+                        '${isProfit ? '+' : '-'}\$${pnlAmount.abs().toStringAsFixed(2)}',
                     subValue:
-                    '(${isProfit ? '+' : '-'}${pnlPercent.abs().toStringAsFixed(2)}%)',
+                        '(${isProfit ? '+' : '-'}${pnlPercent.abs().toStringAsFixed(2)}%)',
                     color: isProfit ? Colors.greenAccent : Colors.redAccent,
                   ),
                   _buildInfoItem(

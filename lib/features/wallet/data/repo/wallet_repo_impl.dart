@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:bitvest/core/errors/server_failures.dart';
 import 'package:bitvest/features/wallet/data/models/balance_model/Balance_model.dart';
 import 'package:bitvest/features/wallet/data/models/deposit_model/Deposit_model.dart';
@@ -19,8 +20,8 @@ class WalletRepoImpl extends WalletRepo {
         url: 'users/${await sl<StorageService>().getId()}/live-wallet',
         token: await sl<StorageService>().getToken(),
       );
-      print('888888888');
-      print(response.data);
+      debugPrint('888888888');
+      debugPrint(response.data);
       return right(BalanceModel.fromJson(response.data));
     } on DioException catch (e) {
       return left(ServerFailure.fromDioError(e));
@@ -36,8 +37,8 @@ class WalletRepoImpl extends WalletRepo {
         url: 'users/${await sl<StorageService>().getId()}/wallets',
         token: await sl<StorageService>().getToken(),
       );
-      print('///////////x');
-      print(response.data);
+      debugPrint('///////////x');
+      debugPrint(response.data);
       return right(WalletsModel.fromJson(response.data));
     } on DioException catch (e) {
       return left(ServerFailure.fromDioError(e));
@@ -61,7 +62,7 @@ class WalletRepoImpl extends WalletRepo {
         final model = DepositModel.fromJson(response.data);
         return right(model);
       } else {
-        return left(ServerFailure('فشل بدء عملية الدفع'));
+        return left(const ServerFailure('فشل بدء عملية الدفع'));
       }
     } on DioException catch (e) {
       return left(ServerFailure.fromDioError(e));
@@ -106,7 +107,7 @@ class WalletRepoImpl extends WalletRepo {
       if (response.statusCode == 200) {
         return right(null);
       } else {
-        return left(ServerFailure('فشل إرسال بيانات الدفع للسيرفر'));
+        return left(const ServerFailure('فشل إرسال بيانات الدفع للسيرفر'));
       }
     } on DioException catch (e) {
       return left(ServerFailure.fromDioError(e));

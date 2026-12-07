@@ -1,7 +1,7 @@
 import 'package:bitvest/core/constant/colors.dart';
 import 'package:bitvest/features/home/presentation/controllers/home_controller/home_controller.dart';
 import 'package:bitvest/features/trade/presentation/views/coin_details_view.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -16,7 +16,7 @@ class SearchScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           'Search'.tr,
-          style: TextStyle(
+          style: const TextStyle(
             color: Colors.white,
             fontSize: 20,
             fontWeight: FontWeight.bold,
@@ -87,7 +87,7 @@ class SearchScreen extends StatelessWidget {
                   return Center(
                     child: Text(
                       "No results found".tr,
-                      style: TextStyle(color: Colors.white70, fontSize: 16),
+                      style: const TextStyle(color: Colors.white70, fontSize: 16),
                     ),
                   );
                 }

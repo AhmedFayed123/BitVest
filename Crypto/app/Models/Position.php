@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Position extends Model
 {
+    protected $casts = [
+        'is_open' => 'boolean',
+    ];
+
     protected $fillable = [
         'user_id',
         'futures_wallet_id',

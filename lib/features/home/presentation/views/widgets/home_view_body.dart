@@ -1,7 +1,7 @@
 import 'package:bitvest/core/constant/colors.dart';
 import 'package:bitvest/features/home/presentation/views/widgets/tab_bar_section.dart';
 import 'package:bitvest/features/home/presentation/views/widgets/total_balance_container.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import '../../../../../core/components/widgets/see_all_raw.dart';
@@ -38,8 +38,8 @@ class HomeViewBody extends StatelessWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
             children: [
-              TotalBalanceContainer(),
-              AdvertSlider(),
+              const TotalBalanceContainer(),
+              const AdvertSlider(),
               CustomSeeAllRow(
                 title: "most popular".tr,
                 onPressed: () {
@@ -48,18 +48,18 @@ class HomeViewBody extends StatelessWidget {
                 },
                 isSeeAll: true,
               ),
-              CryptoCardList(),
+              const CryptoCardList(),
               SizedBox(
                 height: 5.h,
               ),
-              CryptoTicker(),
+              const CryptoTicker(),
               const TabBarSection(),
               CustomSeeAllRow(
                 title: "News".tr,
                 onPressed: () {},
                 isSeeAll: false,
               ),
-              NewsList(),
+              const NewsList(),
             ],
           ),
         ),

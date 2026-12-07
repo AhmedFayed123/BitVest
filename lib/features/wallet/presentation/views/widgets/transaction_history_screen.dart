@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 
@@ -35,17 +35,22 @@ class TransactionHistoryScreen extends StatelessWidget {
           );
         }
 
-        final transactions = controller.transactionHistory.value?.transactions ?? [];
+        final transactions =
+            controller.transactionHistory.value?.transactions ?? [];
         if (transactions.isEmpty) {
           return Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.receipt_long_rounded, size: 70, color: Colors.grey.shade600),
+                Icon(Icons.receipt_long_rounded,
+                    size: 70, color: Colors.grey.shade600),
                 const SizedBox(height: 16),
                 Text(
                   "No Transactions Found",
-                  style: TextStyle(fontSize: 18, color: Colors.grey.shade500, fontWeight: FontWeight.w500),
+                  style: TextStyle(
+                      fontSize: 18,
+                      color: Colors.grey.shade500,
+                      fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -63,11 +68,10 @@ class TransactionHistoryScreen extends StatelessWidget {
           separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
             final tx = transactions[index];
-            final isBuy = (tx.transactionType ?? '').toLowerCase() == 'buy';
-            final rawStatus = (tx.status ?? '');
-            final status = rawStatus.capitalize!;
+            final isBuy = tx.transactionType.toLowerCase() == 'buy';
+            final status = tx.status.capitalize!;
             final statusColor = _getStatusColor(status);
-            final currency = (tx.currency ?? '').toUpperCase();
+            final currency = tx.currency.toUpperCase();
 
             return Container(
               padding: const EdgeInsets.all(16),
@@ -81,8 +85,8 @@ class TransactionHistoryScreen extends StatelessWidget {
                   Container(
                     decoration: BoxDecoration(
                       color: isBuy
-                          ? Colors.green.withOpacity(0.15)
-                          : Colors.red.withOpacity(0.15),
+                          ? Colors.green.withValues(alpha: 0.15)
+                          : Colors.red.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     padding: const EdgeInsets.all(12),
@@ -99,12 +103,16 @@ class TransactionHistoryScreen extends StatelessWidget {
                       children: [
                         Text(
                           '${isBuy ? 'Buy' : 'Sell'} $currency',
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+                          style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           _formatDate(tx.createdAt),
-                          style: TextStyle(fontSize: 13, color: Colors.grey[500]),
+                          style:
+                              TextStyle(fontSize: 13, color: Colors.grey[500]),
                         ),
                       ],
                     ),
@@ -114,18 +122,25 @@ class TransactionHistoryScreen extends StatelessWidget {
                     children: [
                       Text(
                         '${tx.amount} $currency',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: isBuy ? Colors.green : Colors.red),
+                        style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: isBuy ? Colors.green : Colors.red),
                       ),
                       const SizedBox(height: 6),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
-                          color: statusColor.withOpacity(0.2),
+                          color: statusColor.withValues(alpha: 0.2),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
                           status,
-                          style: TextStyle(color: statusColor, fontSize: 12, fontWeight: FontWeight.w500),
+                          style: TextStyle(
+                              color: statusColor,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w500),
                         ),
                       ),
                     ],

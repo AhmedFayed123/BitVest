@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../../core/components/widgets/circle_loading.dart';
 import '../../../../core/constant/colors.dart';
@@ -6,20 +6,30 @@ import '../../../../core/constant/sizes.dart';
 import '../../../../core/constant/strings.dart';
 import '../../../../core/constant/styles.dart';
 import '../../../../core/resources/images.dart';
-import '../../../../core/services/biometric_auth_service.dart';
 import '../../../../core/services/service_locator.dart';
 import '../../../../core/services/storage_service.dart';
 import '../../../home/presentation/views/home_view.dart';
 import '../../../onboarding/presentation/views/onboarding_screen.dart';
 import '../../../onboarding/presentation/views/welcome_screen.dart';
 
-class SplashScreen extends StatelessWidget {
+class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) => _navigateToNextScreen());
+  State<SplashScreen> createState() => _SplashScreenState();
+}
 
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _navigateToNextScreen();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
       body: Center(
         child: SingleChildScrollView(
@@ -72,21 +82,20 @@ class SplashScreen extends StatelessWidget {
     );
   }
 
-  void _navigateToNextScreen() async {
+  Future<void> _navigateToNextScreen() async {
     final storageService = sl<StorageService>();
-    final biometricAuthService = BiometricAuthService();
-
     bool isFirstLaunch = await storageService.isFirstLaunch();
     bool isLoggedIn = await storageService.isUserLoggedIn();
 
     await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
 
     if (isFirstLaunch) {
       Get.offAll(() => OnboardingScreen());
     } else if (isLoggedIn) {
       // bool isAuthenticated = await biometricAuthService.authenticate();
       // if (isAuthenticated) {
-        Get.offAll(() => HomeView());
+      Get.offAll(() => HomeView());
       // } else {
       //   Get.offAll(() => const WelcomeScreen());
       // }

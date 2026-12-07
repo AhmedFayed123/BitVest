@@ -1,5 +1,5 @@
 import 'package:bitvest/core/components/widgets/circle_loading.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -10,10 +10,22 @@ import '../../../../core/constant/icons.dart';
 import '../../../../core/constant/strings.dart';
 import '../controllers/deposit_controller.dart';
 
-class DepositView extends StatelessWidget {
-  final DepositController controller = Get.put(DepositController());
+class DepositView extends StatefulWidget {
+  const DepositView({super.key});
 
-  final amountController = TextEditingController();
+  @override
+  State<DepositView> createState() => _DepositViewState();
+}
+
+class _DepositViewState extends State<DepositView> {
+  final DepositController controller = Get.put(DepositController());
+  final TextEditingController amountController = TextEditingController();
+
+  @override
+  void dispose() {
+    amountController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +34,7 @@ class DepositView extends StatelessWidget {
         title: const Text('Deposit'),
         centerTitle: true,
         leading: IconButton(
-          icon: Icon(AppIcons.back_arrow, color: kPrimaryTextColor),
+          icon: const Icon(AppIcons.back_arrow, color: kPrimaryTextColor),
           onPressed: () {
             Get.back();
           },
@@ -42,17 +54,17 @@ class DepositView extends StatelessWidget {
               return controller.isLoading.value
                   ? const CircleLoading()
                   : CustomButton(
-                text: "Start Deposit",
-                onPressed: () {
-                  final amount = double.tryParse(amountController.text);
-                  if (amount != null) {
-                    controller.startDeposit(amount);
-                  } else {
-                    Get.snackbar('Alert', 'Please enter a valid amount');
-                  }
-                },
-                isLoading: controller.isLoading.value,
-              );
+                      text: "Start Deposit",
+                      onPressed: () {
+                        final amount = double.tryParse(amountController.text);
+                        if (amount != null) {
+                          controller.startDeposit(amount);
+                        } else {
+                          Get.snackbar('Alert', 'Please enter a valid amount');
+                        }
+                      },
+                      isLoading: controller.isLoading.value,
+                    );
             }),
             const SizedBox(height: 20),
             Obx(() {

@@ -21,30 +21,37 @@ class FutureWalletSimController extends Controller
     public function transferToFutures(Request $request)
     {
         $validated = $request->validate([
-            'user_id' => 'required|integer|exists:users,id',
             'currency' => 'required|string',
-            'amount' => 'required|numeric|min:0.0001',
+            'amount' => 'required|numeric|decimal:0,8|min:0.0001',
         ]);
 
-        $userId = $validated['user_id'];
+        $userId = auth()->id();
         $currency = strtoupper($validated['currency']);
-        $amount = $validated['amount'];
+        $amount = (string) $validated['amount'];
 
-        $spotWallet = Wallet::where('user_id', $userId)->where('currency', $currency)->first();
-        $futuresWallet = FutureWallet::firstOrCreate(
-            ['user_id' => $userId, 'currency' => $currency],
-            ['balance' => 0, 'margin' => 0]
-        );
+        $transferred = DB::transaction(function () use ($userId, $currency, $amount): bool {
+            $spotWallet = Wallet::where('user_id', $userId)->where('currency', $currency)->lockForUpdate()->first();
+            if (!$spotWallet || bccomp((string) $spotWallet->balance, $amount, 8) < 0) {
+                return false;
+            }
 
-        if (!$spotWallet || $spotWallet->balance < $amount) {
+            FutureWallet::firstOrCreate(
+                ['user_id' => $userId, 'currency' => $currency],
+                ['balance' => '0.00000000', 'margin' => '0.00000000']
+            );
+            $futuresWallet = FutureWallet::where('user_id', $userId)->where('currency', $currency)->lockForUpdate()->firstOrFail();
+
+            $spotWallet->balance = bcsub((string) $spotWallet->balance, $amount, 8);
+            $futuresWallet->balance = bcadd((string) $futuresWallet->balance, $amount, 8);
+            $spotWallet->save();
+            $futuresWallet->save();
+
+            return true;
+        });
+
+        if (!$transferred) {
             return response()->json(['message' => 'Insufficient spot balance'], 400);
         }
-
-        $spotWallet->balance -= $amount;
-        $spotWallet->save();
-
-        $futuresWallet->balance += $amount;
-        $futuresWallet->save();
 
         return response()->json(['message' => 'Transfer successful']);
     }
@@ -53,33 +60,37 @@ class FutureWalletSimController extends Controller
     public function transferToSpot(Request $request)
     {
         $validated = $request->validate([
-            'user_id' => 'required|integer|exists:users,id',
             'currency' => 'required|string',
-            'amount' => 'required|numeric|min:0.0001',
+            'amount' => 'required|numeric|decimal:0,8|min:0.0001',
         ]);
 
-        $userId = $validated['user_id'];
+        $userId = auth()->id();
         $currency = strtoupper($validated['currency']);
-        $amount = $validated['amount'];
+        $amount = (string) $validated['amount'];
 
-        $futuresWallet = FutureWallet::where('user_id', $userId)->where('currency', $currency)->first();
-        $spotWallet = Wallet::firstOrCreate(
-            ['user_id' => $userId, 'currency' => $currency],
-            ['balance' => 0]
-        );
+        $transferred = DB::transaction(function () use ($userId, $currency, $amount): bool {
+            $futuresWallet = FutureWallet::where('user_id', $userId)->where('currency', $currency)->lockForUpdate()->first();
+            if (!$futuresWallet || bccomp((string) $futuresWallet->balance, $amount, 8) < 0) {
+                return false;
+            }
 
-        if (!$futuresWallet || $futuresWallet->balance < $amount) {
+            Wallet::firstOrCreate(
+                ['user_id' => $userId, 'currency' => $currency],
+                ['balance' => '0.00000000']
+            );
+            $spotWallet = Wallet::where('user_id', $userId)->where('currency', $currency)->lockForUpdate()->firstOrFail();
+
+            $futuresWallet->balance = bcsub((string) $futuresWallet->balance, $amount, 8);
+            $spotWallet->balance = bcadd((string) $spotWallet->balance, $amount, 8);
+            $futuresWallet->save();
+            $spotWallet->save();
+
+            return true;
+        });
+
+        if (!$transferred) {
             return response()->json(['message' => 'Insufficient futures balance'], 400);
         }
-
-        // ✅ Wrap in DB transaction to ensure atomicity
-        DB::transaction(function () use ($futuresWallet, $spotWallet, $amount) {
-            $futuresWallet->balance -= $amount;
-            $futuresWallet->save();
-
-            $spotWallet->balance += $amount;
-            $spotWallet->save();
-        });
 
         return response()->json(['message' => 'Transfer to spot successful']);
     }
@@ -95,8 +106,8 @@ class FutureWalletSimController extends Controller
 
         $validated = $request->validate([
             'currency' => 'required|string',
-            'size' => 'required|numeric|min:0.0001',
-            'leverage' => 'required|numeric|min:1|max:100',
+            'size' => 'required|numeric|decimal:0,8|min:0.0001',
+            'leverage' => 'required|numeric|decimal:0,2|min:1|max:100',
             'direction' => 'required|in:long,short',
         ]);
 
@@ -117,29 +128,38 @@ class FutureWalletSimController extends Controller
             return response()->json(['message' => 'Failed to fetch current price'], 500);
         }
 
-        $size = $validated['size'];
-        $leverage = $validated['leverage'];
+        $size = (string) $validated['size'];
+        $leverage = (string) $validated['leverage'];
         $direction = $validated['direction'];
-        $marginRequired = $size / $leverage;
+        $marginRequired = bcdiv($size, $leverage, 8);
 
-        if ($wallet->balance < $marginRequired) {
+        $positionId = DB::transaction(function () use ($user, $currency, $wallet, $size, $leverage, $direction, $price, $marginRequired) {
+            $lockedWallet = FutureWallet::whereKey($wallet->id)->where('user_id', $user->id)->lockForUpdate()->firstOrFail();
+            if (bccomp((string) $lockedWallet->balance, $marginRequired, 8) < 0) {
+                return null;
+            }
+
+            $lockedWallet->balance = bcsub((string) $lockedWallet->balance, $marginRequired, 8);
+            $lockedWallet->margin = bcadd((string) $lockedWallet->margin, $marginRequired, 8);
+            $lockedWallet->save();
+
+            $position = Position::create([
+                'user_id' => $user->id,
+                'futures_wallet_id' => $lockedWallet->id,
+                'currency' => $currency,
+                'direction' => $direction,
+                'entry_price' => (string) $price,
+                'size' => $size,
+                'leverage' => $leverage,
+                'margin' => $marginRequired,
+            ]);
+
+            return $position->id;
+        });
+
+        if ($positionId === null) {
             return response()->json(['message' => 'Insufficient margin'], 400);
         }
-
-        $wallet->balance -= $marginRequired;
-        $wallet->margin += $marginRequired;
-        $wallet->save();
-
-        Position::create([
-            'user_id' => $user->id,
-            'futures_wallet_id' => $wallet->id,
-            'currency' => $currency,
-            'direction' => $direction,
-            'entry_price' => $price,
-            'size' => $size,
-            'leverage' => $leverage,
-            'margin' => $marginRequired,
-        ]);
 
         return response()->json(['message' => 'Position opened successfully']);
     }
@@ -147,55 +167,56 @@ class FutureWalletSimController extends Controller
     /**
      * Update all open positions' PnL for a user.
      */
-    public function updatePnL($userId)
+    public function updatePnL($positionId)
     {
-        $positions = Position::where('user_id', $userId)->where('is_open', true)->get();
-
-        $results = [];
-
-        foreach ($positions as $position) {
-            $price = $this->getCurrentPrice($position->currency);
-            if (!$price) continue;
-
-            $entry = $position->entry_price;
-            $size = $position->size;
-
-            $pnl = $position->direction === 'long'
-                ? ($price - $entry) * $size
-                : ($entry - $price) * $size;
-
-            $position->unrealized_pnl = $pnl;
-            $position->save();
-
-            $wallet = $position->wallet;
-            $equity = $wallet->margin + $pnl;
-
-            $status = 'open';
-
-            if ($equity <= $position->margin * 0.5) {
-                $position->is_open = false;
-                $wallet->margin -= $position->margin;
-                $wallet->save();
-                $position->save();
-
-                $status = 'closed (liquidated)';
-            }
-
-            $results[] = [
-                'position_id' => $position->id,
-                'currency' => $position->currency,
-                'entry_price' => $entry,
-                'current_price' => $price,
-                'unrealized_pnl' => $pnl,
-                'status' => $status,
-                'direction' => $position->direction,
-            ];
+        $position = Position::whereKey($positionId)->where('user_id', auth()->id())->where('is_open', true)->first();
+        if (!$position) {
+            return response()->json(['message' => 'Position not found'], 404);
         }
 
-        return response()->json([
-            'message' => 'PnL updated',
-            'positions' => $results
-        ]);
+        $price = $this->getCurrentPrice($position->currency);
+        if (!$price) {
+            return response()->json(['message' => 'Failed to fetch price'], 503);
+        }
+
+        $result = DB::transaction(function () use ($position, $price) {
+            $lockedPosition = Position::whereKey($position->id)->where('user_id', auth()->id())->lockForUpdate()->first();
+            if (!$lockedPosition || !$lockedPosition->is_open) {
+                return null;
+            }
+
+            $wallet = FutureWallet::whereKey($lockedPosition->futures_wallet_id)->lockForUpdate()->firstOrFail();
+            $difference = $lockedPosition->direction === 'long'
+                ? bcsub((string) $price, (string) $lockedPosition->entry_price, 8)
+                : bcsub((string) $lockedPosition->entry_price, (string) $price, 8);
+            $pnl = bcmul($difference, (string) $lockedPosition->size, 8);
+            $equity = bcadd((string) $lockedPosition->margin, $pnl, 8);
+            $liquidated = bccomp($equity, bcmul((string) $lockedPosition->margin, '0.5', 8), 8) <= 0;
+
+            $lockedPosition->unrealized_pnl = $pnl;
+            if ($liquidated) {
+                $lockedPosition->is_open = false;
+                $wallet->margin = bcsub((string) $wallet->margin, (string) $lockedPosition->margin, 8);
+                $wallet->save();
+            }
+            $lockedPosition->save();
+
+            return [
+                'position_id' => $lockedPosition->id,
+                'currency' => $lockedPosition->currency,
+                'entry_price' => (string) $lockedPosition->entry_price,
+                'current_price' => (string) $price,
+                'unrealized_pnl' => $pnl,
+                'status' => $liquidated ? 'closed (liquidated)' : 'open',
+                'direction' => $lockedPosition->direction,
+            ];
+        });
+
+        if ($result === null) {
+            return response()->json(['message' => 'Position is no longer open'], 409);
+        }
+
+        return response()->json(['message' => 'PnL updated', 'position' => $result]);
     }
 
 
@@ -205,7 +226,6 @@ class FutureWalletSimController extends Controller
     public function closePosition($positionId)
     {
         $position = Position::where('id', $positionId)
-            ->where('id', $positionId)
             ->where('user_id', auth()->id())
             ->where('is_open', true)
             ->first();
@@ -224,18 +244,36 @@ class FutureWalletSimController extends Controller
         }
 
 
-        $pnl = $position->direction === 'long'
-            ? ($price - $position->entry_price) * $position->size
-            : ($position->entry_price - $price) * $position->size;
+        $pnl = DB::transaction(function () use ($position, $price) {
+            $lockedPosition = Position::whereKey($position->id)->where('user_id', auth()->id())->lockForUpdate()->first();
+            if (!$lockedPosition || !$lockedPosition->is_open) {
+                return null;
+            }
 
-        $wallet = $position->wallet;
-        $wallet->margin -= $position->margin;
-        $wallet->balance += $position->margin + $pnl;
-        $wallet->save();
+            $wallet = FutureWallet::whereKey($lockedPosition->futures_wallet_id)->lockForUpdate()->firstOrFail();
+            $difference = $lockedPosition->direction === 'long'
+                ? bcsub((string) $price, (string) $lockedPosition->entry_price, 8)
+                : bcsub((string) $lockedPosition->entry_price, (string) $price, 8);
+            $realizedPnl = bcmul($difference, (string) $lockedPosition->size, 8);
+            $releasedMargin = bcadd((string) $lockedPosition->margin, $realizedPnl, 8);
+            if (bccomp($releasedMargin, '0', 8) < 0) {
+                $releasedMargin = '0.00000000';
+            }
 
-        $position->is_open = false;
-        $position->unrealized_pnl = $pnl;
-        $position->save();
+            $wallet->margin = bcsub((string) $wallet->margin, (string) $lockedPosition->margin, 8);
+            $wallet->balance = bcadd((string) $wallet->balance, $releasedMargin, 8);
+            $wallet->save();
+
+            $lockedPosition->is_open = false;
+            $lockedPosition->unrealized_pnl = $realizedPnl;
+            $lockedPosition->save();
+
+            return $realizedPnl;
+        });
+
+        if ($pnl === null) {
+            return response()->json(['message' => 'Position is no longer open'], 409);
+        }
 
         return response()->json([
             'message' => 'Position closed',
@@ -263,7 +301,8 @@ class FutureWalletSimController extends Controller
 
         $prices = $this->coinGecko->getLivePrices([$coinId]);
 
-        return $prices[$coinId]['usd'] ?? null;
+        $price = $prices[$coinId]['usd'] ?? null;
+        return is_numeric($price) ? number_format((float) $price, 8, '.', '') : null;
     }
 
     public function getUserPositions(Request $request)

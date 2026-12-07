@@ -1,5 +1,5 @@
 import 'package:bitvest/core/constant/colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -11,36 +11,13 @@ import 'p2p_trader_card.dart';
 class P2pViewBody extends StatelessWidget {
   const P2pViewBody({super.key});
 
-  // Helper method to build filter sections
-  Widget _buildFilterSection({required String title, required Widget child}) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 8.0.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.white70,
-              fontSize: 14,  // تصغير حجم الخط
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: 4.h),  // تقليل المسافة بين العنوان والعنصر
-          child,
-          SizedBox(height: 4.h),  // تقليل المسافة بين العنصر والـ SizedBox التالي
-        ],
-      ),
-    );
-  }
-
   // Helper method to build currency dropdown
   Widget _buildCurrencyDropdown(P2pController controller) {
     return Obx(() => _CustomDropdown(
-      value: controller.selectedCurrency.value,
-      items: controller.currencies,
-      onChanged: controller.changeCurrency,
-    ));
+          value: controller.selectedCurrency.value,
+          items: controller.currencies,
+          onChanged: controller.changeCurrency,
+        ));
   }
 
   // Helper method to build payment dropdown
@@ -61,7 +38,7 @@ class P2pViewBody extends StatelessWidget {
   // Helper method to build post ad button
   Widget _buildPostAdButton(P2pController controller) {
     return Obx(
-          () => Padding(
+      () => Padding(
         padding: EdgeInsets.symmetric(horizontal: 8.0.w),
         child: ElevatedButton(
             onPressed: () => controller.isAdPosting.toggle(),
@@ -70,7 +47,8 @@ class P2pViewBody extends StatelessWidget {
                   ? kPositiveTrendColor
                   : kNegativeTrendColor,
               foregroundColor: Colors.black,
-              padding: const EdgeInsets.symmetric(vertical: 12),  // تقليل padding
+              padding:
+                  const EdgeInsets.symmetric(vertical: 12), // تقليل padding
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -79,9 +57,9 @@ class P2pViewBody extends StatelessWidget {
               controller.isAdPosting.value
                   ? 'Cancel'
                   : controller.isBuying.value
-                  ? 'Post Buy Advertisement'
-                  : 'Post Sell Advertisement',
-              style: const TextStyle(fontSize: 14),  // تقليل حجم الخط
+                      ? 'Post Buy Advertisement'
+                      : 'Post Sell Advertisement',
+              style: const TextStyle(fontSize: 14), // تقليل حجم الخط
             )),
       ),
     );
@@ -97,31 +75,31 @@ class P2pViewBody extends StatelessWidget {
         onRefresh: controller.refreshTraders,
         child: controller.filteredTraders.isEmpty
             ? ListView(
-          shrinkWrap: true,
-          physics: const AlwaysScrollableScrollPhysics(),
-          children: const [
-            Center(
-              child: Padding(
-                padding: EdgeInsets.all(20),
-                child: Text(
-                  "No traders found",
-                  style: TextStyle(color: Colors.white70, fontSize: 16),
-                ),
-              ),
-            ),
-          ],
-        )
+                shrinkWrap: true,
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: const [
+                  Center(
+                    child: Padding(
+                      padding: EdgeInsets.all(20),
+                      child: Text(
+                        "No traders found",
+                        style: TextStyle(color: Colors.white70, fontSize: 16),
+                      ),
+                    ),
+                  ),
+                ],
+              )
             : ListView.separated(
-          padding: EdgeInsets.symmetric(horizontal: 8.w),
-          shrinkWrap: true,
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: controller.filteredTraders.length,
-          separatorBuilder: (_, __) => const SizedBox(height: 12),
-          itemBuilder: (context, index) {
-            final trader = controller.filteredTraders[index];
-            return P2pTraderCard(trader: trader);
-          },
-        ),
+                padding: EdgeInsets.symmetric(horizontal: 8.w),
+                shrinkWrap: true,
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemCount: controller.filteredTraders.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) {
+                  final trader = controller.filteredTraders[index];
+                  return P2pTraderCard(trader: trader);
+                },
+              ),
       );
     });
   }
@@ -141,7 +119,8 @@ class P2pViewBody extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
           child: Card(
             color: Colors.grey[850],
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             elevation: 2,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 12.w),
@@ -190,8 +169,8 @@ class P2pViewBody extends StatelessWidget {
       ],
     );
   }
-
 }
+
 Widget _FilterLabel(String text) {
   return Padding(
     padding: EdgeInsets.only(bottom: 4.h),
@@ -234,9 +213,9 @@ class _CustomDropdown extends StatelessWidget {
         underline: const SizedBox(),
         items: items
             .map((e) => DropdownMenuItem(
-          value: e,
-          child: Text(e, style: const TextStyle(color: Colors.white)),
-        ))
+                  value: e,
+                  child: Text(e, style: const TextStyle(color: Colors.white)),
+                ))
             .toList(),
         onChanged: onChanged,
       ),

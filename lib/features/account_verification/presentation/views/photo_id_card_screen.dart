@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:bitvest/core/constant/icons.dart';
 import 'package:bitvest/core/settings/theme.dart';
 import 'package:camera/camera.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
@@ -24,7 +24,7 @@ class PhotoIdCardScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
+        title: const Text(
           'Verification',
         ),
       ),
@@ -81,7 +81,7 @@ class PhotoIdCardScreen extends StatelessWidget {
                 }
               }),
             ),
-            Spacer(),
+            const Spacer(),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceAround,
               children: [

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bitvest/features/trade/data/repos/trade_repo.dart';
 import 'package:get/get.dart';
 import 'package:dartz/dartz.dart';
@@ -43,20 +43,21 @@ class TradeController extends GetxController {
   Future<void> addToFavourites(String currency) async {
     try {
       Either<Failure, PutFavouritesModel> result =
-      await tradeRepo.putFavourites(currency);
+          await tradeRepo.putFavourites(currency);
 
-      result.fold(
-            (failure) {
-          Get.snackbar("Error", failure.message ?? "Failed to add to favourites",
+      await result.fold<Future<void>>(
+        (failure) async {
+          Get.snackbar("Error", failure.message,
               backgroundColor: Colors.red, snackPosition: SnackPosition.BOTTOM);
         },
-            (data) async {
+        (data) async {
           favourites[currency] = true;
           favouriteIds[currency] = data.data?.favouritecurrency?.id;
 
           await saveFavourites();
           Get.snackbar("Success", "Added to favourites",
-              backgroundColor: Colors.green, snackPosition: SnackPosition.BOTTOM);
+              backgroundColor: Colors.green,
+              snackPosition: SnackPosition.BOTTOM);
         },
       );
     } catch (e) {
@@ -70,20 +71,21 @@ class TradeController extends GetxController {
 
     try {
       Either<Failure, Map<String, dynamic>> result =
-      await tradeRepo.deleteFavourite(favouriteIds[currency].toString());
+          await tradeRepo.deleteFavourite(favouriteIds[currency].toString());
 
-      result.fold(
-            (failure) {
-          Get.snackbar("Error", failure.message ?? "Failed to remove from favourites",
+      await result.fold<Future<void>>(
+        (failure) async {
+          Get.snackbar("Error", failure.message,
               backgroundColor: Colors.red, snackPosition: SnackPosition.BOTTOM);
         },
-            (data) async {
+        (data) async {
           favourites[currency] = false;
           favouriteIds.remove(currency);
 
           await saveFavourites();
           Get.snackbar("Success", "Removed from favourites",
-              backgroundColor: Colors.green, snackPosition: SnackPosition.BOTTOM);
+              backgroundColor: Colors.green,
+              snackPosition: SnackPosition.BOTTOM);
         },
       );
     } catch (e) {
@@ -104,7 +106,10 @@ class TradeController extends GetxController {
 
     await prefs.setString(
         'favouriteCurrencies',
-        favouritesMap.entries.map((e) => '${e.key}:${e.value}').toList().join(','));
+        favouritesMap.entries
+            .map((e) => '${e.key}:${e.value}')
+            .toList()
+            .join(','));
   }
 
   Future<void> loadFavourites() async {
@@ -134,22 +139,25 @@ class TradeController extends GetxController {
 
     try {
       Either<Failure, BuySellModel> result =
-      await tradeRepo.buyCrypto(currency, amount);
+          await tradeRepo.buyCrypto(currency, amount);
 
       result.fold(
-            (failure) {
-          errorMessage.value = failure.message ?? "Unexpected error";
+        (failure) {
+          errorMessage.value = failure.message;
           Get.snackbar("Error", errorMessage.value!,
               backgroundColor: Colors.red, snackPosition: SnackPosition.BOTTOM);
         },
-            (data) {
+        (data) {
           if (data.success!) {
             tradeResponse.value = data;
-            Get.snackbar("Success", "Successfully purchased $amount of $currency.",
-                backgroundColor: Colors.green, snackPosition: SnackPosition.BOTTOM);
+            Get.snackbar(
+                "Success", "Successfully purchased $amount of $currency.",
+                backgroundColor: Colors.green,
+                snackPosition: SnackPosition.BOTTOM);
           } else {
             Get.snackbar("Error", data.message ?? "Purchase failed",
-                backgroundColor: Colors.red, snackPosition: SnackPosition.BOTTOM);
+                backgroundColor: Colors.red,
+                snackPosition: SnackPosition.BOTTOM);
           }
         },
       );
@@ -164,22 +172,24 @@ class TradeController extends GetxController {
 
     try {
       Either<Failure, BuySellModel> result =
-      await tradeRepo.sellCrypto(currency, amount);
+          await tradeRepo.sellCrypto(currency, amount);
 
       result.fold(
-            (failure) {
-          errorMessage.value = failure.message ?? "Unexpected error";
+        (failure) {
+          errorMessage.value = failure.message;
           Get.snackbar("Error", errorMessage.value!,
               backgroundColor: Colors.red, snackPosition: SnackPosition.BOTTOM);
         },
-            (data) {
+        (data) {
           if (data.success!) {
             tradeResponse.value = data;
             Get.snackbar("Success", "Successfully sold $amount of $currency.",
-                backgroundColor: Colors.green, snackPosition: SnackPosition.BOTTOM);
+                backgroundColor: Colors.green,
+                snackPosition: SnackPosition.BOTTOM);
           } else {
             Get.snackbar("Error", data.message ?? "Sale failed",
-                backgroundColor: Colors.red, snackPosition: SnackPosition.BOTTOM);
+                backgroundColor: Colors.red,
+                snackPosition: SnackPosition.BOTTOM);
           }
         },
       );

@@ -1,4 +1,4 @@
-
+import 'package:flutter/foundation.dart';
 
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
@@ -17,7 +17,6 @@ import '../../models/search_model/Search_model.dart';
 import 'home_repo.dart';
 
 class HomeRepoImpl extends HomeRepo {
-
   Dio dio;
   HomeRepoImpl({required this.dio});
 
@@ -43,8 +42,8 @@ class HomeRepoImpl extends HomeRepo {
         url: AppEndpoints.popular,
         token: await sl<StorageService>().getToken(),
       );
-      print('ooooooooooo');
-      print(response.data);
+      debugPrint('ooooooooooo');
+      debugPrint(response.data);
 
       return right(PopularCoinsModel.fromJson(response.data));
     } on DioException catch (e) {
@@ -92,19 +91,19 @@ class HomeRepoImpl extends HomeRepo {
         token: await sl<StorageService>().getToken(),
       );
 
-      print('bbbbbbbbb');
-      print(response.data);
+      debugPrint('bbbbbbbbb');
+      debugPrint(response.data);
       return right(CoinsListModel.fromJson(response.data));
     } on DioException catch (e) {
-      print('cccccccccc');
-      print('Requesting: ${AppEndpoints.highestChangeUp}');
+      debugPrint('cccccccccc');
+      debugPrint('Requesting: ${AppEndpoints.highestChangeUp}');
 
-      print(e);
+      debugPrint(e.toString());
 
       return left(ServerFailure.fromDioError(e));
     } catch (e) {
-      print('fffffffffff');
-      print(e);
+      debugPrint('fffffffffff');
+      debugPrint(e.toString());
       return left(ServerFailure(e.toString()));
     }
   }
@@ -139,7 +138,7 @@ class HomeRepoImpl extends HomeRepo {
             .toList();
         return right(results);
       } else {
-        return left(ServerFailure("Invalid response format"));
+        return left(const ServerFailure("Invalid response format"));
       }
     } on DioException catch (e) {
       return left(ServerFailure.fromDioError(e));
@@ -149,19 +148,19 @@ class HomeRepoImpl extends HomeRepo {
   }
 
   @override
-  Future<Either<Failure, NotificationsResponse>> fetchNotification() async{
+  Future<Either<Failure, NotificationsResponse>> fetchNotification() async {
     try {
       final response = await DioHelper.getData(
-          url: AppEndpoints.notification,
-          token: await sl<StorageService>().getToken(),
-    );
-      print('Notifications');
-      print(response.data);
-    return right(NotificationsResponse.fromJson(response.data));
+        url: AppEndpoints.notification,
+        token: await sl<StorageService>().getToken(),
+      );
+      debugPrint('Notifications');
+      debugPrint(response.data);
+      return right(NotificationsResponse.fromJson(response.data));
     } on DioException catch (e) {
-    return left(ServerFailure.fromDioError(e));
+      return left(ServerFailure.fromDioError(e));
     } catch (e) {
-    return left(ServerFailure(e.toString()));
+      return left(ServerFailure(e.toString()));
     }
   }
 }

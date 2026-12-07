@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -8,7 +8,7 @@ import '../../../../../core/constant/icons.dart';
 class PaymentWebViewScreen extends StatefulWidget {
   final String url;
 
-  const PaymentWebViewScreen({Key? key, required this.url}) : super(key: key);
+  const PaymentWebViewScreen({super.key, required this.url});
 
   @override
   State<PaymentWebViewScreen> createState() => _PaymentWebViewScreenState();
@@ -26,7 +26,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
         NavigationDelegate(
           onPageFinished: (url) {
             // هنا تقدر تتحقق من أي كلمة أو حالة خاصة في الرابط لو حبيت
-            print('Page loaded: $url');
+            debugPrint('Page loaded: $url');
           },
         ),
       )
@@ -40,7 +40,7 @@ class _PaymentWebViewScreenState extends State<PaymentWebViewScreen> {
         title: const Text('Payment'),
         centerTitle: true,
         leading: IconButton(
-          icon: Icon(AppIcons.back_arrow, color: kPrimaryTextColor),
+          icon: const Icon(AppIcons.back_arrow, color: kPrimaryTextColor),
           onPressed: () {
             Get.back();
           },

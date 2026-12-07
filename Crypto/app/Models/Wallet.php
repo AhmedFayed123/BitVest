@@ -16,6 +16,10 @@ class Wallet extends Model
         'balance'
     ];
 
+    protected $casts = [
+        'balance' => 'decimal:8',
+    ];
+
     public function user()
     {
         return $this->belongsTo(User::class);

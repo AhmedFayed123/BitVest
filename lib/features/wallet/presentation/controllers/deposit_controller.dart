@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
 import 'package:get/get.dart';
 import 'package:app_links/app_links.dart';
@@ -25,7 +26,7 @@ class DepositController extends GetxController {
     _sub = _appLinks.uriLinkStream.listen((uri) {
       _processUri(uri);
     }, onError: (err) {
-      print('Failed to receive app link: $err');
+      debugPrint('Failed to receive app link: $err');
     });
   }
 
@@ -36,7 +37,7 @@ class DepositController extends GetxController {
         _processUri(initialUri);
       }
     } catch (e) {
-      print('Error getting initial app link: $e');
+      debugPrint('Error getting initial app link: $e');
     }
   }
 
@@ -55,8 +56,9 @@ class DepositController extends GetxController {
       );
 
       result.fold(
-            (failure) => print('Failed to send payment callback: ${failure.message}'),
-            (_) => print('Payment callback sent successfully'),
+        (failure) =>
+            debugPrint('Failed to send payment callback: ${failure.message}'),
+        (_) => debugPrint('Payment callback sent successfully'),
       );
     }
   }
@@ -64,23 +66,28 @@ class DepositController extends GetxController {
   Future<void> startDeposit(double amount) async {
     isLoading.value = true;
 
-    final result = await walletRepo.deposit(amount);
+    try {
+      final result = await walletRepo.deposit(amount);
 
-    result.fold(
-          (failure) {
-        Get.snackbar('خطأ', failure.message);
-        isLoading.value = false;
-      },
-          (depositModel) async {
-        final url = depositModel.iframeUrl;
-        if (url != null && url.isNotEmpty) {
-          await Get.to(() => PaymentWebViewScreen(url: url));
-        } else {
-          Get.snackbar('خطأ', 'لم يتم استلام رابط الدفع');
-        }
-        isLoading.value = false;
-      },
-    );
+      await result.fold<Future<void>>(
+        (failure) async {
+          Get.snackbar('خطأ', failure.message);
+        },
+        (depositModel) async {
+          final url = depositModel.iframeUrl;
+          if (url != null && url.isNotEmpty) {
+            await Get.to(() => PaymentWebViewScreen(url: url));
+          } else {
+            Get.snackbar('خطأ', 'لم يتم استلام رابط الدفع');
+          }
+        },
+      );
+    } catch (error) {
+      Get.snackbar('خطأ', 'تعذر بدء عملية الإيداع');
+      debugPrint('Failed to start deposit: $error');
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   @override

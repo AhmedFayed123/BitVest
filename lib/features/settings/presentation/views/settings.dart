@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 
@@ -38,7 +38,8 @@ class SettingsScreen extends StatelessWidget {
                 'Language',
                 style: TextStyle(color: Colors.white, fontSize: 20),
               ),
-              trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white),
+              trailing:
+                  const Icon(Icons.arrow_forward_ios, color: Colors.white),
               onTap: () {
                 showLanguageSelectionSheet();
               },
@@ -55,7 +56,7 @@ class SettingsScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 14),
                 decoration: BoxDecoration(
-                  color: Colors.red.withOpacity(0.15),
+                  color: Colors.red.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: const Row(

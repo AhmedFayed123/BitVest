@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\P2P;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 class P2PController extends Controller
 {
@@ -14,8 +15,8 @@ class P2PController extends Controller
     {
         $validated = $request->validate([
             'currency' => 'required|string|max:10',
-            'amount' => 'required|numeric|min:0.0001',
-            'fiat_amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|decimal:0,8|min:0.0001',
+            'fiat_amount' => 'required|numeric|decimal:0,2|min:0.01',
             'fiat_currency' => 'required|string|max:10',
             'payment_method' => 'required|string|max:255',
             'payment_details' => 'nullable|string', // <- added
@@ -45,6 +46,7 @@ class P2PController extends Controller
         try {
             $buyAds = P2P::with('user:id,name') // eager load user name
                 ->where('trade_type', 'buy')
+                ->where('transfer_status', 'pending')
                 ->where('user_id', '!=', Auth::id()) // exclude current user's ads
                 ->orderBy('created_at', 'desc')
                 ->get();
@@ -65,8 +67,8 @@ class P2PController extends Controller
     {
         $validated = $request->validate([
             'currency' => 'sometimes|required|string|max:10',
-            'amount' => 'sometimes|required|numeric|min:0.0001',
-            'fiat_amount' => 'sometimes|required|numeric|min:0.01',
+            'amount' => 'sometimes|required|numeric|decimal:0,8|min:0.0001',
+            'fiat_amount' => 'sometimes|required|numeric|decimal:0,2|min:0.01',
             'fiat_currency' => 'sometimes|required|string|max:10',
             'payment_method' => 'sometimes|required|string|max:255',
             'payment_details' => 'nullable|string',
@@ -75,6 +77,7 @@ class P2PController extends Controller
         $p2p = P2P::where('id', $id)
             ->where('user_id', Auth::id())
             ->where('trade_type', 'buy')
+            ->where('transfer_status', 'pending')
             ->first();
 
         if (!$p2p) {
@@ -95,6 +98,7 @@ class P2PController extends Controller
         $p2p = P2P::where('id', $id)
             ->where('user_id', Auth::id())
             ->where('trade_type', 'buy')
+            ->where('transfer_status', 'pending')
             ->first();
 
         if (!$p2p) {
@@ -116,8 +120,8 @@ class P2PController extends Controller
     {
         $validated = $request->validate([
             'currency' => 'required|string|max:10',
-            'amount' => 'required|numeric|min:0.0001',
-            'fiat_amount' => 'required|numeric|min:0.01',
+            'amount' => 'required|numeric|decimal:0,8|min:0.0001',
+            'fiat_amount' => 'required|numeric|decimal:0,2|min:0.01',
             'fiat_currency' => 'required|string|max:10',
             'payment_method' => 'required|string|max:255',
             'payment_details' => 'nullable|string', // <- added
@@ -145,8 +149,8 @@ class P2PController extends Controller
     {
         $validated = $request->validate([
             'currency' => 'sometimes|required|string|max:10',
-            'amount' => 'sometimes|required|numeric|min:0.0001',
-            'fiat_amount' => 'sometimes|required|numeric|min:0.01',
+            'amount' => 'sometimes|required|numeric|decimal:0,8|min:0.0001',
+            'fiat_amount' => 'sometimes|required|numeric|decimal:0,2|min:0.01',
             'fiat_currency' => 'sometimes|required|string|max:10',
             'payment_method' => 'sometimes|required|string|max:255',
             'payment_details' => 'nullable|string',
@@ -155,6 +159,7 @@ class P2PController extends Controller
         $p2p = P2P::where('id', $id)
             ->where('user_id', Auth::id())
             ->where('trade_type', 'sell')
+            ->where('transfer_status', 'pending')
             ->first();
 
         if (!$p2p) {
@@ -174,6 +179,7 @@ class P2PController extends Controller
         $p2p = P2P::where('id', $id)
             ->where('user_id', Auth::id())
             ->where('trade_type', 'sell')
+            ->where('transfer_status', 'pending')
             ->first();
 
         if (!$p2p) {
@@ -191,6 +197,7 @@ class P2PController extends Controller
         try {
             $sellAds = P2P::with('user:id,name') // eager load user name
                 ->where('trade_type', 'sell')
+                ->where('transfer_status', 'pending')
                 ->where('user_id', '!=', Auth::id()) // exclude current user's ads
                 ->orderBy('created_at', 'desc')
                 ->get();
@@ -213,43 +220,55 @@ class P2PController extends Controller
     public function startTrade(Request $request, $id)
     {
         $request->validate([
-            'amount' => 'required|numeric|min:1',
+            'amount' => 'required|numeric|decimal:0,8|min:0.0001',
         ]);
 
-        $p2p = P2P::find($id);
-
-        if (!$p2p) {
-            return response()->json(['message' => 'Ad not found.'], 404);
-        }
-
-        // Check for expired in-progress trade
-        if ($p2p->transfer_status === 'in_progress' && $p2p->started_at) {
-            $expired = now()->diffInMinutes($p2p->started_at) >= 15;
-            if ($expired) {
-                // Reset trade
-                $p2p->transfer_status = 'pending';
-                $p2p->counterparty_id = null;
-                $p2p->taken_amount = null;
-                $p2p->started_at = null;
-                $p2p->save();
-            } else {
-                return response()->json(['message' => 'This ad is already in progress.'], 400);
+        $p2p = DB::transaction(function () use ($id, $request) {
+            $ad = P2P::whereKey($id)->lockForUpdate()->first();
+            if (!$ad) {
+                return ['error' => 'not_found'];
             }
-        }
 
-        if ($p2p->user_id === Auth::id()) {
-            return response()->json(['message' => 'You cannot accept your own ad.'], 403);
-        }
+            if ((int) $ad->user_id === (int) Auth::id()) {
+                return ['error' => 'self_trade'];
+            }
 
-        if ($request->amount > $p2p->amount) {
-            return response()->json(['message' => 'Requested amount exceeds available amount.'], 400);
-        }
+            if ($ad->transfer_status === 'in_progress' && $ad->started_at && $ad->started_at->lte(now()->subMinutes(15))) {
+                $ad->transfer_status = 'pending';
+                $ad->counterparty_id = null;
+                $ad->taken_amount = null;
+                $ad->started_at = null;
+                $ad->save();
+            }
 
-        $p2p->counterparty_id = Auth::id();
-        $p2p->transfer_status = 'in_progress';
-        $p2p->taken_amount = $request->amount;
-        $p2p->started_at = now();
-        $p2p->save();
+            if ($ad->transfer_status !== 'pending') {
+                return ['error' => 'unavailable'];
+            }
+
+            $amount = bcadd((string) $request->amount, '0', 8);
+            if (bccomp($amount, (string) $ad->amount, 8) > 0) {
+                return ['error' => 'exceeds_amount'];
+            }
+
+            $ad->counterparty_id = Auth::id();
+            $ad->transfer_status = 'in_progress';
+            $ad->taken_amount = $amount;
+            $ad->started_at = now();
+            $ad->save();
+
+            return ['ad' => $ad];
+        }, 3);
+
+        if (isset($p2p['error'])) {
+            [$message, $status] = match ($p2p['error']) {
+                'not_found' => ['Ad not found.', 404],
+                'self_trade' => ['You cannot accept your own ad.', 403],
+                'exceeds_amount' => ['Requested amount exceeds available amount.', 400],
+                default => ['This ad is not available.', 409],
+            };
+            return response()->json(['message' => $message], $status);
+        }
+        $p2p = $p2p['ad'];
 
         return response()->json([
             'message' => 'You have successfully accepted this trade.',
@@ -259,60 +278,66 @@ class P2PController extends Controller
 
     public function completeTrade(Request $request, $id)
     {
-        $p2p = P2P::find($id);
-
-        if (!$p2p) {
+        $currentAd = P2P::find($id);
+        if (!$currentAd) {
             return response()->json(['message' => 'Trade not found.'], 404);
         }
-
-        if ($p2p->trade_type === 'sell' && $p2p->user_id !== Auth::id()) {
-            return response()->json(['message' => 'Only the seller can finalize this trade.'], 403);
-        }
-
-        if (!$p2p->counterparty_id) {
-            return response()->json(['message' => 'This trade has not been accepted yet.'], 400);
-        }
-
-        if ($p2p->transfer_status !== 'in_progress') {
-            return response()->json(['message' => 'This trade is not in progress.'], 400);
-        }
-
-        // Expiration check
-        if ($p2p->started_at && now()->diffInMinutes($p2p->started_at) >= 15) {
-            // Reset trade
-            $p2p->transfer_status = 'pending';
-            $p2p->counterparty_id = null;
-            $p2p->taken_amount = null;
-            $p2p->started_at = null;
-            $p2p->save();
-
-            return response()->json([
-                'message' => 'This trade expired after 15 minutes. Please start the trade again.',
-            ], 408); // 408 Request Timeout
+        if ((int) $currentAd->counterparty_id !== (int) Auth::id()) {
+            return response()->json(['message' => 'Only the accepted counterparty can submit payment proof.'], 403);
         }
 
         $request->validate([
             'payment_proof' => 'required|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        // Save payment proof using Spatie
-        $p2p->addMediaFromRequest('payment_proof')->toMediaCollection('payment_proofs');
+        $result = DB::transaction(function () use ($id, $request) {
+            $ad = P2P::whereKey($id)->lockForUpdate()->first();
+            if (!$ad) {
+                return ['error' => 'not_found'];
+            }
+            if ((int) $ad->counterparty_id !== (int) Auth::id()) {
+                return ['error' => 'forbidden'];
+            }
+            if ($ad->transfer_status !== 'in_progress' || !$ad->taken_amount || !$ad->counterparty_id) {
+                return ['error' => 'not_in_progress'];
+            }
+            if (!$ad->started_at || $ad->started_at->lte(now()->subMinutes(15))) {
+                $ad->transfer_status = 'pending';
+                $ad->counterparty_id = null;
+                $ad->taken_amount = null;
+                $ad->started_at = null;
+                $ad->save();
+                return ['error' => 'expired'];
+            }
 
-        // Mark trade as complete
-        $p2p->transfer_status = 'completed';
-        $p2p->save();
+            $ad->addMediaFromRequest('payment_proof')->toMediaCollection('payment_proofs');
 
-        // Deduct the taken amount from total
-        $remainingAmount = $p2p->amount - $p2p->taken_amount;
-        $remainingFiat = $p2p->fiat_amount - (($p2p->fiat_amount / $p2p->amount) * $p2p->taken_amount);
+            $takenAmount = (string) $ad->taken_amount;
+            $remainingAmount = bcsub((string) $ad->amount, $takenAmount, 8);
+            $fiatTaken = bcdiv(bcmul((string) $ad->fiat_amount, $takenAmount, 12), (string) $ad->amount, 2);
+            $remainingFiat = bcsub((string) $ad->fiat_amount, $fiatTaken, 2);
 
-        $p2p->amount = max($remainingAmount, 0);
-        $p2p->fiat_amount = max($remainingFiat, 0);
-        $p2p->counterparty_id = null;
-        $p2p->taken_amount = null;
-        $p2p->started_at = null;
-        $p2p->transfer_status = $p2p->amount > 0 ? 'pending' : 'completed';
-        $p2p->save();
+            $ad->amount = bccomp($remainingAmount, '0', 8) > 0 ? $remainingAmount : '0.00000000';
+            $ad->fiat_amount = bccomp($remainingFiat, '0', 2) > 0 ? $remainingFiat : '0.00';
+            $ad->counterparty_id = null;
+            $ad->taken_amount = null;
+            $ad->started_at = null;
+            $ad->transfer_status = bccomp((string) $ad->amount, '0', 8) > 0 ? 'pending' : 'completed';
+            $ad->save();
+
+            return ['ad' => $ad];
+        }, 3);
+
+        if (isset($result['error'])) {
+            [$message, $status] = match ($result['error']) {
+                'not_found' => ['Trade not found.', 404],
+                'forbidden' => ['Only the accepted counterparty can submit payment proof.', 403],
+                'expired' => ['This trade expired. Please start the trade again.', 408],
+                default => ['This trade is not in progress.', 409],
+            };
+            return response()->json(['message' => $message], $status);
+        }
+        $p2p = $result['ad'];
 
         return response()->json([
             'message' => 'Trade has been successfully completed.',
@@ -322,25 +347,36 @@ class P2PController extends Controller
 
     public function cancelTrade($id)
     {
-        $p2p = P2P::find($id);
+        $result = DB::transaction(function () use ($id) {
+            $ad = P2P::whereKey($id)->lockForUpdate()->first();
+            if (!$ad) {
+                return ['error' => 'not_found'];
+            }
+            if ((int) Auth::id() !== (int) $ad->user_id && (int) Auth::id() !== (int) $ad->counterparty_id) {
+                return ['error' => 'forbidden'];
+            }
+            if ($ad->transfer_status !== 'in_progress') {
+                return ['error' => 'invalid_state'];
+            }
 
-        if (!$p2p) {
+            $ad->transfer_status = 'pending';
+            $ad->counterparty_id = null;
+            $ad->taken_amount = null;
+            $ad->started_at = null;
+            $ad->save();
+            return ['ad' => $ad];
+        }, 3);
+
+        if (($result['error'] ?? null) === 'not_found') {
             return response()->json(['message' => 'Trade not found.'], 404);
         }
-
-        // Only ad creator or counterparty can cancel
-        if (Auth::id() !== $p2p->user_id && Auth::id() !== $p2p->counterparty_id) {
+        if (($result['error'] ?? null) === 'forbidden') {
             return response()->json(['message' => 'Unauthorized to cancel this trade.'], 403);
         }
-
-        // Trade should not already be completed or cancelled
-        if (in_array($p2p->transfer_status, ['success', 'cancelled'])) {
+        if (isset($result['error'])) {
             return response()->json(['message' => 'Trade cannot be cancelled.'], 400);
         }
-
-        // Update status
-        $p2p->transfer_status = 'cancelled';
-        $p2p->save();
+        $p2p = $result['ad'];
 
         return response()->json([
             'message' => 'Trade has been cancelled successfully.',

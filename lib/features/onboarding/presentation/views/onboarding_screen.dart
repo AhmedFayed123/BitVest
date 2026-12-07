@@ -1,5 +1,5 @@
 import 'package:bitvest/features/onboarding/presentation/views/welcome_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import 'package:introduction_screen/introduction_screen.dart';
 
@@ -64,7 +64,7 @@ class OnboardingScreen extends StatelessWidget {
         done: const Text(Strings.getStartedButton,
             style: TextStyle(color: kWhiteColor)),
         dotsDecorator: DotsDecorator(
-          color: Colors.white.withOpacity(0.3),
+          color: Colors.white.withValues(alpha: 0.3),
           activeColor: kAmberColor,
           size: Size(Sizes.smallDotsSize, Sizes.smallDotsSize),
           activeSize: Size(Sizes.mediumDotsSize, Sizes.smallDotsSize),

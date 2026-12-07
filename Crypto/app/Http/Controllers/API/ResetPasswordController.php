@@ -8,35 +8,36 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class ResetPasswordController extends Controller
 {
     public function sendResetOtp(Request $request)
     {
         // Validate request
-        $validated = $request->validate([
-            'email' => 'required|email|exists:users,email',
-        ]);
+        $validated = $request->validate(['email' => 'required|email']);
 
-        // Get the user
         $user = User::where('email', $validated['email'])->first();
+        $genericResponse = response()->json([
+            'message' => 'If the account exists, a reset code will be sent to its email address.',
+        ], 200);
 
         if (!$user) {
-            return response()->json(['error' => 'User not found'], 422);
+            return $genericResponse;
         }
 
         // Check if OTP was sent recently (within 5 minutes)
         if ($user->otp_expires_at && now()->lt($user->otp_expires_at)) {
-            return response()->json(['message' => 'OTP already sent. Please wait 5 minutes before requesting a new one.'], 200);
+            return $genericResponse;
         }
 
-        // Generate new OTP
-        $otp = rand(100000, 999999);
+        $otp = random_int(100000, 999999);
 
-        // Update user with new OTP and expiration time
         $user->update([
             'otp' => $otp,
             'otp_expires_at' => now()->addMinutes(5),
+            'password_change_verified_at' => null,
         ]);
 
         // Send OTP email
@@ -48,9 +49,11 @@ class ResetPasswordController extends Controller
                     ->html("<p>Your OTP code to reset your password is: <strong>$otp</strong></p><p>This OTP will expire in 5 minutes.</p>");
             });
 
-            return response()->json(['message' => 'OTP sent successfully. Check your email.'], 200);
+            return $genericResponse;
         } catch (\Exception $e) {
-            return response()->json(['error' => 'Failed to send OTP email. Please try again later.'], 500);
+            Log::warning('Password reset email could not be sent.', ['user_id' => $user->id]);
+
+            return $genericResponse;
         }
     }
 
@@ -58,7 +61,7 @@ class ResetPasswordController extends Controller
     public function verifyResetPasswordOtp(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
             'otp' => 'required|digits:6',
         ]);
 
@@ -66,16 +69,31 @@ class ResetPasswordController extends Controller
             return response()->json(['error' => $validator->errors()], 422);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $verified = DB::transaction(function () use ($request): bool {
+            $user = User::where('email', $request->email)->lockForUpdate()->first();
 
-        if (!$user || $user->otp !== $request->otp) {
-            return response()->json(['error' => 'Invalid OTP.'], 400);
+            if (
+                !$user
+                || !$user->otp
+                || !$user->otp_expires_at
+                || !$user->otp_expires_at->isFuture()
+                || !hash_equals((string) $user->otp, (string) $request->otp)
+            ) {
+                return false;
+            }
+
+            $user->update([
+                'otp' => null,
+                'otp_expires_at' => null,
+                'password_change_verified_at' => now(),
+            ]);
+
+            return true;
+        });
+
+        if (!$verified) {
+            return response()->json(['error' => 'Invalid or expired OTP.'], 400);
         }
-
-        // Mark email as verified
-        $user->update([
-            'otp' => null // Clear OTP after verification
-        ]);
 
         return response()->json(['message' => 'You can now reset your password now.'], 200);
     }
@@ -84,7 +102,7 @@ class ResetPasswordController extends Controller
     public function reset(Request $request)
     {
         $validator = Validator::make($request->all(), [
-            'email' => 'required|email|exists:users,email',
+            'email' => 'required|email',
             'password' => 'required|string|min:6|confirmed',
         ]);
 
@@ -92,15 +110,30 @@ class ResetPasswordController extends Controller
             return response()->json(['error' => $validator->errors()], 422);
         }
 
-        $user = User::where('email', $request->email)->first();
+        $updated = DB::transaction(function () use ($request): bool {
+            $user = User::where('email', $request->email)->lockForUpdate()->first();
 
-        if (!$user->email_verified_at) {
-            return response()->json(['error' => 'Email not verified.'], 400);
+            if (
+                !$user
+                || !$user->email_verified_at
+                || !$user->hasRecentPasswordChangeVerification()
+            ) {
+                return false;
+            }
+
+            $user->update([
+                'password' => Hash::make($request->password),
+                'password_change_verified_at' => null,
+                'otp' => null,
+                'otp_expires_at' => null,
+            ]);
+
+            return true;
+        });
+
+        if (!$updated) {
+            return response()->json(['error' => 'A recent email verification is required.'], 403);
         }
-
-        $user->update([
-            'password' => Hash::make($request->password),
-        ]);
 
         return response()->json(['message' => 'Password reset successfully. You can now log in.'], 200);
     }

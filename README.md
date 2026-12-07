@@ -1,101 +1,161 @@
 # BitVest
 
-**A cryptocurrency portfolio and trading application built with Flutter, Laravel, and MySQL.**
+**A Flutter cryptocurrency portfolio app with a Laravel REST API and a Dockerized local backend.**
 
-BitVest brings a mobile client and a REST API together for account access, market browsing, portfolio tools, and simulated trading. Docker Compose provides a repeatable local API and database setup.
+BitVest brings market browsing, portfolio views, simulated spot trading, P2P advertisements, and futures-position simulation into one Flutter client. Laravel Sanctum protects account and trading endpoints; MySQL stores accounts, wallets, transactions, ads, and positions.
 
-> Graduation project / portfolio project. Payment, Google sign-in, email delivery, and some market-data features depend on credentials from their respective providers. Trading and wallet features in this project are for demonstration and are not connected to a real exchange account by default.
-
-## Project overview
-
-| Component | Technologies | Purpose |
-| --- | --- | --- |
-| Mobile app (repository root) | Flutter, Dart, GetX, Dio | Cross-platform crypto portfolio and trading interface |
-| API (`Crypto/`) | PHP 8.3, Laravel 11, Sanctum | Authentication and application REST endpoints |
-| Database | MySQL 8 | Users, wallets, orders, transactions, P2P ads, and futures simulation data |
-| Local development | Docker Compose | Starts the API and database together with persistent volumes |
+> BitVest is an academic demonstration project. Spot and futures trading are simulations and are not connected to a real exchange account. P2P payment proof is user-submitted and is not backed by escrow. Do not deposit or trade real funds.
 
 ## Features
 
-- Account registration, OTP verification flows, sign-in, and profile management
-- Market screens for crypto assets, favourites, search, news, and price charts
-- Portfolio and wallet views, transaction history, and buy/sell flows
-- P2P advertisement and trade flows
-- Futures wallet and position simulation
-- Arabic and English interface support, onboarding, and biometric-auth building blocks
-- Token-protected API routes using Laravel Sanctum
+- Account registration, email OTP verification, password recovery, and profile management
+- Market browsing, search, favourites, news, and price charts
+- Wallet and portfolio screens, transaction history, and simulated buy/sell
+- P2P advertisements with a time-limited acceptance flow and payment-proof upload
+- Futures wallet transfers and position simulation
+- Arabic and English localization
+- Laravel Sanctum API, MySQL persistence, and Docker Compose local services
 
-External provider credentials may be needed to use selected integrations. No real funds should be used with this academic demo.
+Feature completeness and external-service requirements are tracked in [Feature Status](docs/FEATURE_STATUS.md).
+
+## Screenshots
+
+These screenshots show the Flutter onboarding flow built from this repository:
+
+<p align="center">
+  <img src="screenshots/bitvest-onboarding.png" alt="BitVest onboarding: secure transactions" width="260" />
+  &nbsp;&nbsp;
+  <img src="screenshots/bitvest-welcome.png" alt="BitVest onboarding: welcome" width="260" />
+</p>
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    User[User] --> App[Flutter mobile app]
-    App -->|HTTP JSON /api| API[Laravel REST API]
-    API --> DB[(MySQL 8)]
-    API -. optional provider credentials .-> External[Market data / email / payments]
+    Person[User] --> Flutter[Flutter app<br/>GetX + Dio]
+    Flutter -->|REST / JSON + Sanctum token| Laravel[Laravel 11 API]
+    Laravel --> MySQL[(MySQL 8)]
+    Laravel -. optional credentials .-> Providers[Market data, email, Google, payments]
 ```
+
+The client keeps feature screens, controllers, repositories, and a shared Dio helper under `lib/`. The API lives in `Crypto/`; routes call Laravel controllers, which use Eloquent models and provider services. The design intentionally preserves the existing Flutter + Laravel structure. See [Architecture](docs/ARCHITECTURE.md) for the integration map and database overview.
+
+## Technology
+
+| Area | Stack |
+| --- | --- |
+| Client | Flutter, Dart, GetX, Dio |
+| API | PHP 8.3, Laravel 11, Sanctum |
+| Database | MySQL 8 |
+| Local services | Docker Compose |
+| Tested client SDK | Flutter 3.50.2, Dart 3.14.2 |
 
 ## Run locally
 
-### 1. Start the API and database
+### 1. Start Laravel and MySQL
 
-Install Docker Desktop and start it. From the project root:
+Install Docker Desktop, then run from the repository root:
 
 ```powershell
 docker compose up --build
 ```
 
-The API is served at `http://localhost:18080`; its health endpoint is `http://localhost:18080/up`. MySQL is exposed on port `3307` for local database tools. Laravel waits for the database and runs migrations during startup.
+- API: `http://localhost:18080`
+- Health check: `http://localhost:18080/up`
+- MySQL from host tools: `127.0.0.1:3307`
 
-To stop the services, press `Ctrl+C`, then run `docker compose down`. Data is kept in named Docker volumes. To delete local database and uploaded-file data as well, run `docker compose down --volumes`.
+Compose waits for MySQL, runs Laravel migrations, and seeds a local demo account. Default credentials are `demo@bitvest.local` / `BitVestLocal2026!`. They are for local development only. Override them in the root `.env` file before startup.
 
-Optional local Docker passwords are in the root `.env.example`. These defaults are for local development only.
+Stop the services with `Ctrl+C` or `docker compose down`. Compose keeps data in named volumes. `docker compose down --volumes` also removes the local database and uploaded files.
 
-The local Compose stack seeds a demo account on startup: `demo@bitvest.local` / `BitVestLocal2026!`. Change these values in the root `.env` before running if you prefer different local credentials.
+### 2. Run the Flutter app
 
-### 2. Run the mobile app
-
-Install Flutter SDK 3.29.2 and an Android emulator. From the repository root:
+Install Flutter using the official Flutter setup guide, then from the repository root:
 
 ```powershell
 flutter pub get
 flutter run
 ```
 
-The default API URL targets the Android emulator. For a physical Android device on the same Wi-Fi, use your computer's LAN IP:
+The default API URL uses `10.0.2.2`, which reaches the host from an Android emulator. For a physical device on the same network, pass the computer's LAN address:
 
 ```powershell
 flutter run --dart-define=API_BASE_URL=http://192.168.1.10:18080/api/
 ```
 
-Replace `192.168.1.10` with your computer's address. Keep the trailing slash. You can set a different URL for another simulator or target with the same `API_BASE_URL` define.
-
-### Handy Docker commands
+Keep the trailing slash. The web build can target the host directly:
 
 ```powershell
-docker compose logs -f api
-docker compose logs -f db
-docker compose exec api php artisan migrate:status
-docker compose down
+flutter build web --release --dart-define=API_BASE_URL=http://localhost:18080/api/
 ```
 
-## Project structure
+## Configuration
+
+Copy `.env.example` to `.env` in the repository root to override local Compose values. Do not commit real credentials.
+
+| Variable | Purpose | Local default |
+| --- | --- | --- |
+| `APP_KEY` | Laravel application encryption key | Generated by the API entrypoint when empty |
+| `DB_PASSWORD` | MySQL application user password | `bitvest_local_password` |
+| `DB_ROOT_PASSWORD` | MySQL root password | `bitvest_local_root_password` |
+| `BITVEST_DEMO_EMAIL` | Seeded local demo account | `demo@bitvest.local` |
+| `BITVEST_DEMO_PASSWORD` | Seeded local demo password | `BitVestLocal2026!` |
+| `API_BASE_URL` | Flutter API base URL; supplied as a Dart define | Android emulator URL in `AppConstant` |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in integration | Not configured |
+| `COINAPI_KEY`, `BINANCE_API_KEY`, `BINANCE_API_SECRET` | Optional market / futures providers | Not configured |
+| `MAIL_*`, `POSTMARK_TOKEN`, `RESEND_KEY` | Email delivery | Laravel local logging unless configured |
+| Paymob credentials | Optional payment integration | Not configured |
+
+Provider variables are optional for the local demo, but their related integrations will not work without valid provider setup. Full variable details are listed in [Configuration Notes](docs/CONFIGURATION.md).
+
+## API and database
+
+The API reference documents the main endpoint groups, authentication requirements, and request conventions: [API Reference](docs/API.md). The database currently contains user, wallet, transaction, P2P, futures, and Laravel support tables. Evolving schema details are recorded in [Architecture](docs/ARCHITECTURE.md).
+
+## Tests and static checks
+
+```powershell
+# Flutter
+flutter analyze
+flutter test
+
+# Laravel API and isolated test database
+docker compose -f docker-compose.test.yml up --build --abort-on-container-exit --exit-code-from api-tests
+docker compose -f docker-compose.test.yml down
+```
+
+The full Laravel suite passed against a disposable MySQL container: **40 tests (116 assertions)**, including 15 API feature tests. The Flutter test suite passes (**1 test**) and the Flutter Web release build succeeds. `flutter analyze` reports **90 infos**, with no errors or warnings; remaining findings are chiefly existing filename and constant naming conventions. Android build was not verified because Platform 36, Build Tools 28.0.3, NDK 28.2.13676358, and SDK license acceptance are missing; see [Android Build Setup](docs/ANDROID_BUILD_SETUP.md) and [Flutter Quality Report](docs/FLUTTER_QUALITY_REPORT.md).
+
+The production API image installs Composer dependencies with `--no-dev`, so PHPUnit is intentionally absent from the runtime image. Use a separate test environment and database for Laravel tests; never run `RefreshDatabase` against the persistent local or production database.
+
+## Demo video
+
+No demo video is published yet. Add a link here after recording a current build that shows the actual app and its local API integration.
+
+## Security and limitations
+
+- Local Compose defaults and demo credentials are not production settings.
+- API tokens are stored with platform secure storage in the Flutter client; existing shared-preference tokens are migrated on first read.
+- Market prices and email delivery depend on provider configuration and network availability.
+- Simulated wallet math uses eight-decimal fixed precision. It is not a real exchange ledger and has no real-money settlement guarantees.
+- P2P ads track user-reported completion and uploaded proof; there is no escrow, dispute workflow, or automatic transfer of assets.
+- Futures use a simplified isolated-margin model; this is educational logic, not an exchange liquidation engine.
+- See [Audit](docs/PROJECT_AUDIT.md) and [Improvement Roadmap](docs/IMPROVEMENT_ROADMAP.md) for unresolved findings.
+
+## Repository layout
 
 ```text
 .
-├── lib/                     # Flutter mobile application
-├── Crypto/                  # Laravel API
-├── docker-compose.yml       # Local API + MySQL services
-├── .env.example             # Safe local configuration defaults
-└── README.md
+├── lib/                 # Flutter client
+├── test/                # Flutter tests
+├── Crypto/              # Laravel API, migrations, and API tests
+├── docs/                # Audit, architecture, API, and roadmap
+├── screenshots/         # Verified Flutter onboarding screenshots
+└── docker-compose.yml   # Local API + MySQL
 ```
 
 ## CV summary
 
-**BitVest — Cryptocurrency Portfolio & Trading App** · Flutter, Dart, Laravel, PHP, MySQL, Docker
+**BitVest — Cryptocurrency Portfolio App** · Flutter, Dart, GetX, Dio, Laravel, PHP, Sanctum, MySQL, Docker
 
-Built a cross-platform cryptocurrency app with a Flutter client and Laravel REST API. Implemented authentication flows, market and portfolio screens, wallet and transaction features, P2P trading flows, and a futures-position simulator; containerized the API and MySQL for local development with Docker Compose.
-
-Adjust the CV wording to match the parts you personally built and can demonstrate.
+Built a cross-platform crypto portfolio client and REST API, containerized the backend and database for local development, and added account-ownership checks, expiring OTP challenges, fixed-precision simulated spot trades, and API feature tests. Describe only the features you can personally explain and demonstrate in an interview.

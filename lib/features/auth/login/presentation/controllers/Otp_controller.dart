@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 import '../../../../../core/constant/strings.dart';
 
@@ -9,7 +9,7 @@ import '../views/reset_password_screen.dart';
 class OtpController extends GetxController {
   final SignupRepo signupRepo;
   final String email;
-  OtpController({required this.signupRepo,required this.email});
+  OtpController({required this.signupRepo, required this.email});
 
   var otpCode = ''.obs;
   var isLoading = false.obs;
@@ -23,7 +23,6 @@ class OtpController extends GetxController {
     String verificationCode = otpCode.value.trim();
 
     if (verificationCode.isEmpty || verificationCode.length < 6) {
-
       Get.snackbar(
         'Error',
         Strings.kOtpValidation,
@@ -44,7 +43,7 @@ class OtpController extends GetxController {
     isLoading.value = false;
 
     result.fold(
-          (failure) {
+      (failure) {
         Get.snackbar(
           'Error',
           failure.message,
@@ -53,9 +52,11 @@ class OtpController extends GetxController {
           snackPosition: SnackPosition.BOTTOM,
         );
       },
-          (response) {
+      (response) {
         if (response['message'] == "Email verified. Set your password now.") {
-          Get.off(() => ResetPasswordScreen(email: email,));
+          Get.off(() => ResetPasswordScreen(
+                email: email,
+              ));
         } else {
           Get.snackbar(
             'Error',
@@ -67,5 +68,11 @@ class OtpController extends GetxController {
         }
       },
     );
+  }
+
+  @override
+  void onClose() {
+    otpController.dispose();
+    super.onClose();
   }
 }

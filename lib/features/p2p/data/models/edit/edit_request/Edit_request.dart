@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
+
 class EditRequest {
   EditRequest({
-    this.id,          // أضفت هنا
+    this.id, // أضفت هنا
     this.currency,
     this.amount,
     this.fiatAmount,
@@ -10,7 +12,7 @@ class EditRequest {
   });
 
   EditRequest.fromJson(dynamic json) {
-    id = json['id'];             // أضفت هنا
+    id = json['id']; // أضفت هنا
     currency = json['currency'];
     amount = json['amount'];
     fiatAmount = json['fiat_amount'];
@@ -19,7 +21,7 @@ class EditRequest {
     paymentDetails = json['payment_details'];
   }
 
-  int? id;              // معرف الإعلان المراد تعديله
+  int? id; // معرف الإعلان المراد تعديله
   String? currency;
   double? amount; // تم التعديل
   double? fiatAmount;
@@ -37,8 +39,7 @@ class EditRequest {
       'payment_details': paymentDetails,
     };
 
-    print('EditRequest toJson: $map');
+    debugPrint('EditRequest toJson: $map');
     return map;
   }
-
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/components/widgets/custom_button.dart';
@@ -22,7 +22,7 @@ class ResetPasswordScreen extends StatelessWidget {
         iconTheme: const IconThemeData(color: kWhiteColor),
         title: Text(
           Strings.resetPassword.tr,
-          style: TextStyle(color: kWhiteColor),
+          style: const TextStyle(color: kWhiteColor),
         ),
       ),
       body: SingleChildScrollView(

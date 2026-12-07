@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:get/get.dart';
 
 import '../../../../../core/components/widgets/circle_loading.dart';
@@ -6,7 +6,7 @@ import '../../../data/models/notifications_model/notifications_response.dart';
 import '../../controllers/home_controller/home_controller.dart';
 
 class NotificationsScreen extends StatelessWidget {
-  const NotificationsScreen({Key? key}) : super(key: key);
+  const NotificationsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
